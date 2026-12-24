@@ -1,0 +1,164 @@
+import type { PublicProductItem } from "@/lib/catalog";
+import type { CmsArticle } from "@/db/schema";
+
+export function getSiteUrl(): string {
+  return (process.env.NEXT_PUBLIC_APP_URL || "https://tikafresh.id").replace(
+    /\/$/,
+    "",
+  );
+}
+
+export function toAbsoluteUrl(pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const base = getSiteUrl();
+  const normalized = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+  return `${base}${normalized}`;
+}
+
+export function buildStoreJsonLd() {
+  const base = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "GroceryStore",
+    name: "Tika Fresh",
+    url: base,
+    logo: toAbsoluteUrl("/images/logo.jpeg"),
+    image: toAbsoluteUrl("/images/hero-pupuan.jpg"),
+    description:
+      "Toko hasil perkebunan segar dataran tinggi Pupuan, Tabanan, Bali. Buah segar, sayur organik, rempah, kakao, dan kopi robusta dengan pengiriman Instant Bali dan Paxel berpendingin nasional.",
+    telephone: "+62-856-4545-4897",
+    priceRange: "Rp24.000 - Rp104.000",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Pupuan",
+      addressRegion: "Tabanan, Bali",
+      addressCountry: "ID",
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: -8.3167,
+      longitude: 115.0167,
+    },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ],
+        opens: "07:00",
+        closes: "17:00",
+      },
+    ],
+  };
+}
+
+export function buildBreadcrumbJsonLd(
+  items: Array<{ name: string; path: string }>,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: toAbsoluteUrl(item.path),
+    })),
+  };
+}
+
+export function buildProductJsonLd(item: PublicProductItem) {
+  const { product, images, variants } = item;
+  const activePrice =
+    variants.length > 0
+      ? Math.min(...variants.map((v) => v.priceIdr))
+      : product.basePriceIdr;
+  const highPrice =
+    variants.length > 0
+      ? Math.max(...variants.map((v) => v.priceIdr))
+      : product.basePriceIdr;
+  const hasStock =
+    variants.length > 0
+      ? variants.some((v) => v.stock > 0)
+      : product.stock > 0;
+  const productUrl = toAbsoluteUrl(`/produk/${product.slug}`);
+  const imageUrls = (images.length > 0 ? images : [{ url: "/images/manggis-pupuan.jpg" }]).map(
+    (img) => toAbsoluteUrl(img.url),
+  );
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    sku: product.sku,
+    description:
+      product.description ??
+      `${product.name} hasil kebun ${product.origin}.`,
+    image: imageUrls,
+    category: product.category,
+    brand: {
+      "@type": "Brand",
+      name: "Tika Fresh Pupuan",
+    },
+    offers:
+      variants.length > 1
+        ? {
+            "@type": "AggregateOffer",
+            url: productUrl,
+            priceCurrency: "IDR",
+            lowPrice: activePrice,
+            highPrice,
+            offerCount: variants.length,
+            availability: hasStock
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+          }
+        : {
+            "@type": "Offer",
+            url: productUrl,
+            priceCurrency: "IDR",
+            price: activePrice,
+            availability: hasStock
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+            itemCondition: "https://schema.org/NewCondition",
+          },
+  };
+}
+
+export function buildArticleJsonLd(article: CmsArticle) {
+  const url = toAbsoluteUrl(`/blog/${article.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.excerpt ?? article.content.slice(0, 155),
+    url,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+    image: article.coverImageUrl
+      ? [toAbsoluteUrl(article.coverImageUrl)]
+      : [toAbsoluteUrl("/images/hero-pupuan.jpg")],
+    datePublished: (article.publishedAt ?? article.createdAt).toISOString(),
+    dateModified: article.updatedAt.toISOString(),
+    author: {
+      "@type": "Organization",
+      name: article.authorName || "Tim Tika Fresh",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Tika Fresh",
+      logo: {
+        "@type": "ImageObject",
+        url: toAbsoluteUrl("/images/logo.jpeg"),
+      },
+    },
+  };
+}

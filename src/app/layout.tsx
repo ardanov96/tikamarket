@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { MotionProvider } from "@/components/providers/motion-provider";
+import { getSiteUrl, toAbsoluteUrl } from "@/lib/seo";
+import "./globals.css";
+
+const siteUrl = getSiteUrl();
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Tika Fresh — Hasil Perkebunan Segar Pupuan, Bali",
+    template: "%s | Tika Fresh Pupuan Bali",
+  },
+  description:
+    "Belanja buah segar, durian Kane, manggis organik, sayur dataran tinggi, rempah, kakao, dan kopi robusta langsung dari petani Pupuan, Bali. Kirim Instant Bali dan Paxel berpendingin ke seluruh Indonesia.",
+  keywords: [
+    "hasil kebun pupuan bali",
+    "manggis organik pupuan",
+    "durian kane pupuan",
+    "kopi robusta pupuan",
+    "buah segar bali kirim luar kota",
+    "paxel frozen bali",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: siteUrl,
+    siteName: "Tika Fresh",
+    title: "Tika Fresh — Hasil Perkebunan Segar Pupuan, Bali",
+    description:
+      "Buah, sayur organik, rempah, dan kopi pilihan langsung dari petani mitra Pupuan, Tabanan, Bali. Kirim Instant Bali dan Paxel Cold-Chain nasional.",
+    images: [
+      {
+        url: toAbsoluteUrl("/images/hero-pupuan.jpg"),
+        width: 1200,
+        height: 630,
+        alt: "Kebun dataran tinggi Pupuan, Tabanan, Bali — Tika Fresh",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tika Fresh — Hasil Perkebunan Segar Pupuan, Bali",
+    description:
+      "Hasil kebun Pupuan dipetik segar sesuai pesanan. Kirim Instant Bali dan Paxel berpendingin nasional.",
+    images: [toAbsoluteUrl("/images/hero-pupuan.jpg")],
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="id">
+      <body className="min-h-screen antialiased">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
+    </html>
+  );
+}

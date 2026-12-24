@@ -1,0 +1,14 @@
+node_modules
+.next
+.next-verify
+.next-dev-test
+out
+build
+.env
+.env.local
+.env.*.local
+public/uploads/*
+!public/uploads/.gitkeep
+tsconfig.tsbuildinfo
+next-env.d.ts
+.DS_Store
