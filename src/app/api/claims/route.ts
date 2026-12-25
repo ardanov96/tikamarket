@@ -1,5 +1,3 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { and, desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -8,36 +6,9 @@ import { freshnessClaims, orders } from "@/db/schema";
 import { CLAIM_ISSUE_LABELS, CLAIM_RESOLUTION_LABELS } from "@/lib/labels";
 import { notifyOwnerAlert } from "@/lib/notifications/owner-alert";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { ImageUploadError, validateAndStoreImage } from "@/lib/storage/upload";
 
-const ALLOWED_MIME_EXT: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
 const MAX_EVIDENCE_BYTES = 4 * 1024 * 1024;
-
-function hasMatchingMagicBytes(mime: string, bytes: Uint8Array): boolean {
-  if (mime === "image/jpeg") {
-    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  }
-  if (mime === "image/png") {
-    return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
-  }
-  if (mime === "image/webp") {
-    return (
-      bytes.length >= 12 &&
-      bytes[0] === 0x52 &&
-      bytes[1] === 0x49 &&
-      bytes[2] === 0x46 &&
-      bytes[3] === 0x46 &&
-      bytes[8] === 0x57 &&
-      bytes[9] === 0x45 &&
-      bytes[10] === 0x42 &&
-      bytes[11] === 0x50
-    );
-  }
-  return false;
-}
 
 const claimFieldsSchema = z.object({
   orderNumber: z.string().min(4).max(64),
@@ -133,33 +104,21 @@ export async function POST(request: NextRequest) {
   let evidenceUrl: string | null = null;
   const fileEntry = formData.get("evidence");
   if (fileEntry instanceof File && fileEntry.size > 0) {
-    const ext = ALLOWED_MIME_EXT[fileEntry.type];
-    if (!ext) {
-      return NextResponse.json(
-        { error: "Foto bukti harus berformat JPG, PNG, atau WEBP." },
-        { status: 415 },
-      );
+    try {
+      const stored = await validateAndStoreImage({
+        file: fileEntry,
+        folder: "claims",
+        maxBytes: MAX_EVIDENCE_BYTES,
+        filenamePrefix: order.orderNumber,
+        allowDataUriFallback: true,
+      });
+      evidenceUrl = stored.url;
+    } catch (err) {
+      if (err instanceof ImageUploadError) {
+        return NextResponse.json({ error: err.message }, { status: err.status });
+      }
+      throw err;
     }
-    if (fileEntry.size > MAX_EVIDENCE_BYTES) {
-      return NextResponse.json(
-        { error: "Ukuran foto maksimal 4MB." },
-        { status: 413 },
-      );
-    }
-    const bytes = new Uint8Array(await fileEntry.arrayBuffer());
-    if (!hasMatchingMagicBytes(fileEntry.type, bytes.subarray(0, 12))) {
-      return NextResponse.json(
-        { error: "File gambar tidak valid." },
-        { status: 415 },
-      );
-    }
-
-    const fileName = `${order.orderNumber}-${Date.now()}.${ext}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "claims");
-    await mkdir(uploadDir, { recursive: true });
-    await writeFile(path.join(uploadDir, fileName), bytes);
-    const baseUrl = (process.env.UPLOAD_BASE_URL ?? "/uploads").replace(/\/$/, "");
-    evidenceUrl = `${baseUrl}/claims/${fileName}`;
   }
 
   const claimId = crypto.randomUUID();
