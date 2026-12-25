@@ -2,6 +2,7 @@ import { eq, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { orders, orderStatusHistory, webhookLogs } from "@/db/schema";
+import { sendCustomerOrderEmail } from "@/lib/notifications/email";
 import { sendWhatsAppOrderUpdate } from "@/lib/notifications/whatsapp";
 import {
   parseBiteshipWebhook,
@@ -124,13 +125,30 @@ export async function POST(request: NextRequest) {
   });
 
   if (shouldUpdateOrder && (nextOrderStatus === "shipped" || nextOrderStatus === "delivered")) {
-    await sendWhatsAppOrderUpdate({
-      phone: order.customerPhone,
-      orderNumber: order.orderNumber,
-      customerName: order.customerName,
-      statusLabel: nextOrderStatus === "shipped" ? "DIKIRIM" : "SELESAI DITERIMA",
-      trackingNumber: parsed.waybillId ?? order.trackingNumber,
-    }).catch(() => null);
+    const trackingNo = parsed.waybillId ?? order.trackingNumber;
+    await Promise.all([
+      sendWhatsAppOrderUpdate({
+        phone: order.customerPhone,
+        orderNumber: order.orderNumber,
+        customerName: order.customerName,
+        statusLabel: nextOrderStatus === "shipped" ? "DIKIRIM" : "SELESAI DITERIMA",
+        trackingNumber: trackingNo,
+      }).catch(() => null),
+      sendCustomerOrderEmail({
+        to: order.customerEmail,
+        orderNumber: order.orderNumber,
+        customerName: order.customerName,
+        status: nextOrderStatus,
+        totalIdr: order.totalIdr,
+        courierCode: order.courierCode,
+        courierService: order.courierService,
+        trackingNumber: trackingNo,
+        eventTitle:
+          nextOrderStatus === "shipped"
+            ? "Paket Anda Sudah Dikirim"
+            : "Pesanan Telah Tiba di Tujuan",
+      }).catch(() => null),
+    ]);
   }
 
   return NextResponse.json({

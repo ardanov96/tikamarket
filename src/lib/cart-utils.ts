@@ -1,7 +1,9 @@
 import type { StorageType } from "@/lib/shipping/base";
+import { resolveTieredUnitPrice, type WholesaleTier } from "@/lib/wholesale";
 
 export interface CartItemSummaryInput {
   priceIdr: number;
+  wholesaleTiers?: WholesaleTier[];
   weightGrams: number;
   packagingWeightGrams: number;
   requiresColdPackaging: boolean;
@@ -51,8 +53,13 @@ export function summarizePerishableCart(
   let minShelfLifeDays = Infinity;
 
   for (const item of items) {
+    const tiered = resolveTieredUnitPrice(
+      item.priceIdr,
+      item.quantity,
+      item.wholesaleTiers,
+    );
     totalItems += item.quantity;
-    subtotalIdr += item.priceIdr * item.quantity;
+    subtotalIdr += tiered.unitPriceIdr * item.quantity;
     netWeightGrams += item.weightGrams * item.quantity;
 
     const isCold = item.requiresColdPackaging || item.storageType !== "ambient";

@@ -1,6 +1,11 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNull,
+} from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -10,11 +15,15 @@ import {
   productImages,
   products,
   productVariants,
+  restockAlerts,
 } from "@/db/schema";
 import { assertAdminSession } from "@/lib/admin-auth";
 import { syncProductStockFromBatches } from "@/lib/inventory/fefo";
+import { sendTransactionalEmail } from "@/lib/notifications/email";
+import { notifyOwnerAlert } from "@/lib/notifications/owner-alert";
 import { syncProductStockToChannels } from "@/lib/sync/stock";
 import { slugify } from "@/lib/utils";
+import { normalizeWholesaleTiers } from "@/lib/wholesale";
 
 const productInputSchema = z.object({
   sku: z.string().min(2, "SKU minimal 2 karakter").max(64),
@@ -35,6 +44,14 @@ const productInputSchema = z.object({
   weightGrams: z.coerce.number().int().min(10).default(500),
   lowStockThreshold: z.coerce.number().int().min(0).default(5),
   status: z.enum(["draft", "active", "archived"]).default("active"),
+  wholesaleTiers: z
+    .array(
+      z.object({
+        minQty: z.coerce.number().int().min(2),
+        discountPercent: z.coerce.number().int().min(1).max(80),
+      }),
+    )
+    .optional(),
   imageUrls: z.array(z.string()).optional(),
   initialBatch: z
     .object({
@@ -55,6 +72,8 @@ export async function createProductAction(
 
   const productId = crypto.randomUUID();
   const slug = slugify(parsed.slug || parsed.name);
+
+  const tiers = normalizeWholesaleTiers(parsed.wholesaleTiers);
 
   try {
     await db.transaction(async (tx) => {
@@ -77,6 +96,7 @@ export async function createProductAction(
         stock: 0,
         lowStockThreshold: parsed.lowStockThreshold,
         status: parsed.status,
+        metadata: tiers.length > 0 ? { wholesaleTiers: tiers } : null,
       });
 
       if (parsed.imageUrls && parsed.imageUrls.length > 0) {
@@ -123,6 +143,16 @@ export async function updateProductAction(
     .omit({ initialBatch: true, imageUrls: true })
     .parse(input);
   const db = getDb();
+  const [existingProd] = await db
+    .select({ metadata: products.metadata })
+    .from(products)
+    .where(eq(products.id, productId))
+    .limit(1);
+  const tiers = normalizeWholesaleTiers(parsed.wholesaleTiers);
+  const nextMetadata = {
+    ...(existingProd?.metadata ?? {}),
+    wholesaleTiers: tiers,
+  };
 
   await db
     .update(products)
@@ -143,6 +173,7 @@ export async function updateProductAction(
       weightGrams: parsed.weightGrams,
       lowStockThreshold: parsed.lowStockThreshold,
       status: parsed.status,
+      metadata: nextMetadata,
     })
     .where(eq(products.id, productId));
 
@@ -244,6 +275,60 @@ export async function addHarvestBatchAction(input: z.infer<typeof batchSchema>) 
   });
 
   await syncProductStockToChannels(parsed.productId).catch(() => null);
+
+  // Kirim notifikasi panen ulang ke pembeli yang menunggu restock produk ini
+  const pendingAlerts = await db
+    .select()
+    .from(restockAlerts)
+    .where(
+      and(
+        eq(restockAlerts.productId, parsed.productId),
+        isNull(restockAlerts.notifiedAt),
+      ),
+    );
+
+  if (pendingAlerts.length > 0) {
+    const baseUrl = (
+      process.env.NEXT_PUBLIC_APP_URL || "https://tikafresh.id"
+    ).replace(/\/$/, "");
+    const sampleSlug = pendingAlerts[0].productSlug;
+    const sampleName = pendingAlerts[0].productName;
+    const productUrl = `${baseUrl}/produk/${sampleSlug}`;
+
+    const emailTargets = pendingAlerts.filter((a) => a.channel === "email");
+    const waTargets = pendingAlerts.filter((a) => a.channel === "whatsapp");
+
+    for (const target of emailTargets) {
+      await sendTransactionalEmail({
+        to: target.contact,
+        subject: `[Tika Fresh] ${target.productName} Sudah Panen Kembali!`,
+        text: `Halo, hasil kebun ${target.productName} sudah tersedia kembali di Tika Fresh Pupuan (${parsed.qtyInitial} unit baru). Pesan sebelum kehabisan: ${productUrl}`,
+        html: `<div style="font-family:sans-serif;color:#163d28;padding:16px;border:1px solid #cfe0d2;border-radius:10px;max-width:520px;"><h3 style="margin:0 0 8px;">${target.productName} Sudah Panen Lagi!</h3><p style="font-size:13px;">Stok segar batch <strong>${parsed.batchCode.toUpperCase()}</strong> baru saja masuk dari Kebun Pupuan.</p><a href="${productUrl}" style="display:inline-block;background:#c86d2d;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;">Pesan Sekarang</a></div>`,
+      }).catch(() => null);
+    }
+
+    if (waTargets.length > 0) {
+      await notifyOwnerAlert({
+        title: `Restock Alert: ${sampleName} (${waTargets.length} kontak WA menunggu)`,
+        lines: [
+          `Batch baru ${parsed.batchCode.toUpperCase()} (+${parsed.qtyInitial} unit) sudah masuk.`,
+          `Hubungi pelanggan WA berikut: ${waTargets.map((w) => `+${w.contact}`).join(", ")}`,
+        ],
+        linkPath: `/produk/${sampleSlug}`,
+      }).catch(() => null);
+    }
+
+    await db
+      .update(restockAlerts)
+      .set({ notifiedAt: new Date() })
+      .where(
+        inArray(
+          restockAlerts.id,
+          pendingAlerts.map((a) => a.id),
+        ),
+      );
+  }
+
   revalidatePath("/admin/products");
   revalidatePath(`/admin/products/${parsed.productId}`);
 }

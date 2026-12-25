@@ -49,6 +49,17 @@ export class MidtransProvider implements PaymentProvider {
       });
     }
 
+    if (input.discountIdr && input.discountIdr > 0) {
+      itemDetails.push({
+        id: "VOUCHER-DISCOUNT",
+        price: -input.discountIdr,
+        quantity: 1,
+        name: input.voucherCode
+          ? `Diskon Voucher (${input.voucherCode})`.slice(0, 50)
+          : "Diskon Voucher",
+      });
+    }
+
     const payload = {
       transaction_details: {
         order_id: input.orderNumber,

@@ -1,5 +1,5 @@
 import type { PublicProductItem } from "@/lib/catalog";
-import type { CmsArticle } from "@/db/schema";
+import type { CmsArticle, ProductReview } from "@/db/schema";
 
 export function getSiteUrl(): string {
   return (process.env.NEXT_PUBLIC_APP_URL || "https://tikafresh.id").replace(
@@ -72,7 +72,10 @@ export function buildBreadcrumbJsonLd(
   };
 }
 
-export function buildProductJsonLd(item: PublicProductItem) {
+export function buildProductJsonLd(
+  item: PublicProductItem,
+  reviews: ProductReview[] = [],
+) {
   const { product, images, variants } = item;
   const activePrice =
     variants.length > 0
@@ -91,6 +94,15 @@ export function buildProductJsonLd(item: PublicProductItem) {
     (img) => toAbsoluteUrl(img.url),
   );
 
+  const avgRating =
+    reviews.length > 0
+      ? Number(
+          (
+            reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+          ).toFixed(1),
+        )
+      : null;
+
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -105,6 +117,15 @@ export function buildProductJsonLd(item: PublicProductItem) {
       "@type": "Brand",
       name: "Tika Fresh Pupuan",
     },
+    ...(avgRating !== null
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: avgRating,
+            reviewCount: reviews.length,
+          },
+        }
+      : {}),
     offers:
       variants.length > 1
         ? {

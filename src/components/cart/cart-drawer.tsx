@@ -20,6 +20,7 @@ import {
   buildWhatsAppUrl,
 } from "@/lib/contact";
 import { STORAGE_LABELS } from "@/lib/labels";
+import { resolveTieredUnitPrice } from "@/lib/wholesale";
 import { formatRupiah, formatWeight } from "@/lib/utils";
 
 export function CartDrawer() {
@@ -160,9 +161,25 @@ export function CartDrawer() {
                       </div>
 
                       <div className="mt-2 flex items-center justify-between">
-                        <span className="text-sm font-bold text-[#163d28]">
-                          {formatRupiah(item.priceIdr * item.quantity)}
-                        </span>
+                        {(() => {
+                          const tiered = resolveTieredUnitPrice(
+                            item.priceIdr,
+                            item.quantity,
+                            item.wholesaleTiers,
+                          );
+                          return (
+                            <div>
+                              <span className="text-sm font-bold text-[#163d28]">
+                                {formatRupiah(tiered.unitPriceIdr * item.quantity)}
+                              </span>
+                              {tiered.appliedTier && (
+                                <span className="block text-[10px] font-semibold text-emerald-700">
+                                  Grosir −{tiered.appliedTier.discountPercent}%
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                         <div className="flex items-center gap-1 rounded-lg border border-[#c9dccd] bg-[#f4f8f4] px-1 py-0.5">
                           <button
                             type="button"

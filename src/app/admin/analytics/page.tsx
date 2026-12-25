@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, BarChart3, TrendingUp, Trash2 } from "lucide-react";
+import { AlertTriangle, BarChart3, ShieldAlert, TrendingUp, Trash2 } from "lucide-react";
 import { getAnalyticsSnapshot } from "@/lib/analytics/dashboard";
 import { Badge } from "@/components/ui/form-controls";
 import { CHANNEL_LABELS } from "@/lib/labels";
@@ -23,6 +23,12 @@ export default async function AdminAnalyticsPage() {
       expiringSoonBatches: [],
       expiredWasteBatches: [],
       totalWasteValueIdr: 0,
+      claimsSummary: {
+        totalClaims: 0,
+        pendingClaims: 0,
+        approvedRefundIdr: 0,
+        approvedReshipCount: 0,
+      },
     };
   }
 
@@ -95,6 +101,35 @@ export default async function AdminAnalyticsPage() {
             {data.expiredWasteBatches.length} batch melewati batas segar
           </p>
         </div>
+
+        <Link
+          href="/admin/claims"
+          className="sm:col-span-2 lg:col-span-4 rounded-xl border border-[#c9dccd] bg-white p-5 flex flex-wrap items-center justify-between gap-4 hover:border-[#286044] transition"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e5f1e7] text-[#163d28]">
+              <ShieldAlert className="w-5 h-5 text-[#c86d2d]" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[#163d28]">
+                Ringkasan Klaim Garansi Kesegaran 6 Jam
+              </p>
+              <p className="text-[11px] text-[#4b6b56]">
+                {data.claimsSummary.totalClaims} total tiket ·{" "}
+                {data.claimsSummary.pendingClaims} menunggu tinjauan ·{" "}
+                {data.claimsSummary.approvedReshipCount} kirim ulang
+              </p>
+            </div>
+          </div>
+          <div className="text-right">
+            <span className="text-[11px] text-[#4b6b56] block">
+              Total Refund Disetujui
+            </span>
+            <strong className="text-base text-[#163d28]">
+              {formatRupiah(data.claimsSummary.approvedRefundIdr)}
+            </strong>
+          </div>
+        </Link>
       </div>
 
       {/* Grafik Omzet 7 Hari & Channel Breakdown */}

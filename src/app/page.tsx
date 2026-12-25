@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { OrganicFadeIn } from "@/components/ui/motion-primitives";
 import { getHomeCmsData, listPublicProducts } from "@/lib/catalog";
 import { buildStoreJsonLd } from "@/lib/seo";
+import { getStoreSettings } from "@/lib/settings";
 import { formatDateId } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -55,10 +56,12 @@ function resolveHeroMedia(bannerImageUrl?: string): {
 }
 
 export default async function HomePage() {
-  const [{ banners, articles }, { items: products }] = await Promise.all([
-    getHomeCmsData(),
-    listPublicProducts(),
-  ]);
+  const [{ banners, articles }, { items: products }, storeSettings] =
+    await Promise.all([
+      getHomeCmsData(),
+      listPublicProducts(),
+      getStoreSettings(),
+    ]);
 
   const hero = banners.find((b) => b.position === "hero") ?? banners[0];
   const { posterUrl, videoUrl } = resolveHeroMedia(hero?.imageUrl);
@@ -67,6 +70,11 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen flex flex-col">
       <JsonLd data={buildStoreJsonLd()} />
+      {storeSettings.announcementText && (
+        <div className="bg-[#163d28] px-4 py-2 text-center text-xs font-medium text-[#e5f1e7]">
+          {storeSettings.announcementText}
+        </div>
+      )}
       <StoreNavbar />
 
       <main className="flex-1">

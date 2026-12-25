@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { StorageType } from "@/lib/shipping/base";
+import type { WholesaleTier } from "@/lib/wholesale";
 
 export interface CartItem {
   cartKey: string;
@@ -14,6 +15,7 @@ export interface CartItem {
   sku: string;
   image: string;
   priceIdr: number;
+  wholesaleTiers?: WholesaleTier[];
   weightGrams: number;
   packagingWeightGrams: number;
   requiresColdPackaging: boolean;
@@ -27,6 +29,7 @@ export interface CartItem {
 export interface ValidatedCartItemResult {
   cartKey: string;
   priceIdr?: number;
+  wholesaleTiers?: WholesaleTier[];
   stock?: number;
   weightGrams?: number;
   packagingWeightGrams?: number;
@@ -107,6 +110,7 @@ export const useCartStore = create<CartStore>()(
             nextItems.push({
               ...item,
               priceIdr: v.priceIdr ?? item.priceIdr,
+              wholesaleTiers: v.wholesaleTiers ?? item.wholesaleTiers,
               stock: v.stock ?? item.stock,
               weightGrams: v.weightGrams ?? item.weightGrams,
               packagingWeightGrams:

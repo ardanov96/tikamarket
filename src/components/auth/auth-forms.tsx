@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { FieldLabel, Input } from "@/components/ui/form-controls";
 
-export function LoginForm({ callbackUrl = "/admin" }: { callbackUrl?: string }) {
+export function LoginForm({ callbackUrl = "/akun" }: { callbackUrl?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -97,7 +97,7 @@ export function RegisterForm() {
         setError(result.error.message ?? "Pendaftaran gagal.");
         return;
       }
-      router.push("/admin");
+      router.push("/akun");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Pendaftaran gagal.");

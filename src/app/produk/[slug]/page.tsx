@@ -6,7 +6,10 @@ import { StoreNavbar } from "@/components/layout/store-navbar";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { ProductDetailClient } from "@/components/catalog/product-detail-client";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getPublicProductBySlug } from "@/lib/catalog";
+import {
+  getPublicProductBySlug,
+  listProductReviews,
+} from "@/lib/catalog";
 import {
   buildBreadcrumbJsonLd,
   buildProductJsonLd,
@@ -65,9 +68,11 @@ export default async function ProductDetailPage({
     notFound();
   }
 
+  const reviews = await listProductReviews(item.product.id, item.product.slug);
+
   return (
     <div className="min-h-screen flex flex-col">
-      <JsonLd data={buildProductJsonLd(item)} />
+      <JsonLd data={buildProductJsonLd(item, reviews)} />
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Beranda", path: "/" },
@@ -84,7 +89,7 @@ export default async function ProductDetailPage({
           <ArrowLeft className="w-3.5 h-3.5" />
           Kembali ke Katalog Panen
         </Link>
-        <ProductDetailClient item={item} />
+        <ProductDetailClient item={item} reviews={reviews} />
       </main>
       <StoreFooter />
     </div>

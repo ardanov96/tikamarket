@@ -1,6 +1,7 @@
 import { desc, eq, gt } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
+  freshnessClaims,
   inventoryBatches,
   orders,
   orderItems,
@@ -49,6 +50,12 @@ export interface AnalyticsSnapshot {
   expiringSoonBatches: BatchRiskRow[];
   expiredWasteBatches: BatchRiskRow[];
   totalWasteValueIdr: number;
+  claimsSummary: {
+    totalClaims: number;
+    pendingClaims: number;
+    approvedRefundIdr: number;
+    approvedReshipCount: number;
+  };
 }
 
 export async function getAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
@@ -63,6 +70,12 @@ export async function getAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
     expiringSoonBatches: [],
     expiredWasteBatches: [],
     totalWasteValueIdr: 0,
+    claimsSummary: {
+      totalClaims: 0,
+      pendingClaims: 0,
+      approvedRefundIdr: 0,
+      approvedReshipCount: 0,
+    },
   };
 
   if (!process.env.DATABASE_URL) return empty;
@@ -72,19 +85,21 @@ export async function getAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
   const sevenDaysAgo = new Date(now.getTime() - 7 * 86400_000);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400_000);
 
-  const [paidOrders, allOrderItems, batchRows, productRows] = await Promise.all([
-    db
-      .select()
-      .from(orders)
-      .where(eq(orders.paymentStatus, "paid"))
-      .orderBy(desc(orders.orderedAt)),
-    db.select().from(orderItems),
-    db
-      .select()
-      .from(inventoryBatches)
-      .where(gt(inventoryBatches.qtyRemaining, 0)),
-    db.select().from(products),
-  ]);
+  const [paidOrders, allOrderItems, batchRows, productRows, claimRows] =
+    await Promise.all([
+      db
+        .select()
+        .from(orders)
+        .where(eq(orders.paymentStatus, "paid"))
+        .orderBy(desc(orders.orderedAt)),
+      db.select().from(orderItems),
+      db
+        .select()
+        .from(inventoryBatches)
+        .where(gt(inventoryBatches.qtyRemaining, 0)),
+      db.select().from(products),
+      db.select().from(freshnessClaims),
+    ]);
 
   const prodMap = new Map(productRows.map((p) => [p.id, p]));
   const paid30d = paidOrders.filter((o) => o.orderedAt >= thirtyDaysAgo);
@@ -189,6 +204,16 @@ export async function getAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
     0,
   );
 
+  const claimsSummary = {
+    totalClaims: claimRows.length,
+    pendingClaims: claimRows.filter((c) => c.status === "pending").length,
+    approvedRefundIdr: claimRows
+      .filter((c) => c.status === "approved_refund")
+      .reduce((sum, c) => sum + c.refundAmountIdr, 0),
+    approvedReshipCount: claimRows.filter((c) => c.status === "approved_reship")
+      .length,
+  };
+
   return {
     revenue7dIdr,
     revenue30dIdr,
@@ -204,5 +229,6 @@ export async function getAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
       (a, b) => a.daysLeft - b.daysLeft,
     ),
     totalWasteValueIdr,
+    claimsSummary,
   };
 }

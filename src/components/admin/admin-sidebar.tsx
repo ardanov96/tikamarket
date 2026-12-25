@@ -9,6 +9,11 @@ import {
   ShoppingBag,
   Store,
   BarChart3,
+  Settings,
+  ShieldAlert,
+  Star,
+  Tag,
+  Users,
   LogOut,
   ExternalLink,
 } from "lucide-react";
@@ -20,9 +25,14 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Ringkasan", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "Produk & Batch Panen", icon: Package },
   { href: "/admin/orders", label: "Pesanan", icon: ShoppingBag },
+  { href: "/admin/customers", label: "Pelanggan (CRM)", icon: Users },
+  { href: "/admin/vouchers", label: "Promo & Voucher", icon: Tag },
+  { href: "/admin/claims", label: "Klaim Garansi 6 Jam", icon: ShieldAlert },
+  { href: "/admin/reviews", label: "Ulasan Pembeli", icon: Star },
   { href: "/admin/channels", label: "Paxel Market", icon: Store },
   { href: "/admin/cms", label: "Konten & Banner", icon: FileText },
   { href: "/admin/analytics", label: "Analitik & Spoilage", icon: BarChart3 },
+  { href: "/admin/settings", label: "Pengaturan Kebun", icon: Settings },
 ];
 
 export function AdminSidebar({ userName }: { userName?: string }) {

@@ -1,11 +1,36 @@
+import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { getDb } from "@/db";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json({
-    status: "ok",
-    app: "tika-fresh",
-    databaseConfigured: Boolean(process.env.DATABASE_URL),
-    shippingProvider: process.env.BITESHIP_API_KEY ? "biteship" : "static_fallback",
-    timestamp: new Date().toISOString(),
-  });
+  const dbConfigured = Boolean(process.env.DATABASE_URL);
+  let dbHealthy = false;
+
+  if (dbConfigured) {
+    try {
+      const db = getDb();
+      await db.execute(sql`SELECT 1`);
+      dbHealthy = true;
+    } catch {
+      dbHealthy = false;
+    }
+  }
+
+  const ok = !dbConfigured || dbHealthy;
+
+  return NextResponse.json(
+    {
+      status: ok ? "ok" : "degraded",
+      app: "tika-fresh",
+      databaseConfigured: dbConfigured,
+      databaseConnected: dbHealthy,
+      shippingProvider: process.env.BITESHIP_API_KEY
+        ? "biteship"
+        : "static_fallback",
+      timestamp: new Date().toISOString(),
+    },
+    { status: ok ? 200 : 503 },
+  );
 }

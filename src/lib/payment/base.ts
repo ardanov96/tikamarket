@@ -14,6 +14,8 @@ export interface CreatePaymentInvoiceInput {
   items: PaymentItemInput[];
   shippingCostIdr: number;
   packagingFeeIdr: number;
+  discountIdr?: number;
+  voucherCode?: string | null;
   successRedirectUrl: string;
   failureRedirectUrl: string;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MotionProvider } from "@/components/providers/motion-provider";
+import { AnalyticsScripts } from "@/components/seo/analytics-scripts";
 import { getSiteUrl, toAbsoluteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -59,6 +60,7 @@ export default function RootLayout({
     <html lang="id">
       <body className="min-h-screen antialiased">
         <MotionProvider>{children}</MotionProvider>
+        <AnalyticsScripts />
       </body>
     </html>
   );

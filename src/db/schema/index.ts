@@ -3,3 +3,8 @@ export * from "./cms";
 export * from "./products";
 export * from "./orders";
 export * from "./channels";
+export * from "./vouchers";
+export * from "./claims";
+export * from "./reviews";
+export * from "./restock";
+export * from "./settings";

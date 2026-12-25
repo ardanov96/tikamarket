@@ -1,7 +1,13 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { orders, orderItems, orderStatusHistory } from "@/db/schema";
+import {
+  freshnessClaims,
+  orders,
+  orderItems,
+  orderStatusHistory,
+  productReviews,
+} from "@/db/schema";
 import { getShippingProvider } from "@/lib/shipping";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -59,13 +65,32 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const [items, history] = await Promise.all([
+  const [items, history, claims, reviews] = await Promise.all([
     db.select().from(orderItems).where(eq(orderItems.orderId, order.id)),
     db
       .select()
       .from(orderStatusHistory)
       .where(eq(orderStatusHistory.orderId, order.id))
       .orderBy(asc(orderStatusHistory.createdAt)),
+    db
+      .select({
+        id: freshnessClaims.id,
+        issueType: freshnessClaims.issueType,
+        requestedResolution: freshnessClaims.requestedResolution,
+        description: freshnessClaims.description,
+        evidenceUrl: freshnessClaims.evidenceUrl,
+        status: freshnessClaims.status,
+        refundAmountIdr: freshnessClaims.refundAmountIdr,
+        adminNotes: freshnessClaims.adminNotes,
+        createdAt: freshnessClaims.createdAt,
+      })
+      .from(freshnessClaims)
+      .where(eq(freshnessClaims.orderId, order.id))
+      .orderBy(desc(freshnessClaims.createdAt)),
+    db
+      .select({ productId: productReviews.productId })
+      .from(productReviews)
+      .where(eq(productReviews.orderId, order.id)),
   ]);
 
   let courierTracking = null;
@@ -90,9 +115,12 @@ export async function GET(request: NextRequest) {
       courierCode: order.courierCode,
       courierService: order.courierService,
       trackingNumber: order.trackingNumber,
+      scheduledDeliveryDate: order.scheduledDeliveryDate,
       subtotalIdr: order.subtotalIdr,
       shippingCostIdr: order.shippingCostIdr,
       packagingFeeIdr: order.packagingFeeIdr,
+      voucherCode: order.voucherCode,
+      discountIdr: order.discountIdr,
       totalIdr: order.totalIdr,
       status: order.status,
       paymentStatus: order.paymentStatus,
@@ -101,6 +129,8 @@ export async function GET(request: NextRequest) {
     },
     items,
     history,
+    claims,
+    reviewedProductIds: reviews.map((r) => r.productId),
     courierTracking,
   });
 }

@@ -12,6 +12,7 @@ import { formatDateId, formatRupiah } from "@/lib/utils";
 import { StoreNavbar } from "@/components/layout/store-navbar";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { DevPaymentSimulator } from "@/components/checkout/dev-payment-simulator";
+import { PurchasePixelTracker } from "@/components/checkout/purchase-pixel-tracker";
 
 export const dynamic = "force-dynamic";
 
@@ -108,6 +109,13 @@ export default async function CheckoutStatusPage({
           )}
 
           {isDevMock && <DevPaymentSimulator orderNumber={order.orderNumber} />}
+          {order.paymentStatus === "paid" && (
+            <PurchasePixelTracker
+              orderNumber={order.orderNumber}
+              valueIdr={order.totalIdr}
+              shippingIdr={order.shippingCostIdr}
+            />
+          )}
 
           <div className="border-t border-[#dfece1] pt-4 space-y-2 text-xs">
             <div className="flex justify-between">
@@ -158,6 +166,13 @@ export default async function CheckoutStatusPage({
               className="rounded-xl bg-[#163d28] px-4 py-2 text-xs font-semibold text-white hover:bg-[#286044]"
             >
               Lacak Status Pesanan
+            </Link>
+            <Link
+              href={`/invoice/${order.orderNumber}?phoneLast4=${order.customerPhone.replace(/\D/g, "").slice(-4)}`}
+              target="_blank"
+              className="rounded-xl border border-[#bfd4c3] px-4 py-2 text-xs font-semibold text-[#163d28] hover:bg-[#e5f1e7]"
+            >
+              Cetak Invoice
             </Link>
             <a
               href={buildWhatsAppUrl(

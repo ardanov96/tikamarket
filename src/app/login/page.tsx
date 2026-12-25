@@ -24,13 +24,13 @@ export default async function LoginPage({
             <BrandLogo className="h-9 w-9" />
             <span>Tika Fresh</span>
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight">Masuk Dashboard</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Masuk Akun</h1>
           <p className="text-xs text-[#4b6b56]">
-            Kelola CMS, produk segar Pupuan, batch panen, dan pesanan
+            Masuk untuk melihat riwayat pesanan, beli ulang 1-klik, atau kelola toko
           </p>
         </div>
         <Suspense fallback={<div className="text-center text-xs text-[#4b6b56]">Memuat...</div>}>
-          <LoginForm callbackUrl={callbackUrl || "/admin"} />
+          <LoginForm callbackUrl={callbackUrl || "/akun"} />
         </Suspense>
       </div>
     </main>

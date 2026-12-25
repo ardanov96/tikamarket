@@ -15,6 +15,7 @@ import {
   Textarea,
 } from "@/components/ui/form-controls";
 import { ImageUploader } from "@/components/admin/image-uploader";
+import { getProductWholesaleTiers, type WholesaleTier } from "@/lib/wholesale";
 
 export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
   const isEdit = Boolean(initialProduct);
@@ -70,6 +71,9 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
       "domestic_perishable",
     ],
   );
+  const [wholesaleTiers, setWholesaleTiers] = useState<WholesaleTier[]>(() =>
+    getProductWholesaleTiers(initialProduct?.metadata),
+  );
 
   // Create-only fields
   const [imageUrls, setImageUrls] = useState<string[]>([]);
@@ -113,6 +117,9 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
           weightGrams: Number(weightGrams),
           lowStockThreshold: Number(lowStockThreshold),
           status,
+          wholesaleTiers: wholesaleTiers.filter(
+            (t) => t.minQty >= 2 && t.discountPercent >= 1,
+          ),
         };
 
         if (isEdit && initialProduct) {
@@ -379,6 +386,87 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
                 />
                 Luar Kota / Nasional (Paxel Same-Day / Next-Day / Cold Chain)
               </label>
+            </div>
+
+            {/* Harga Grosir Bertingkat */}
+            <div className="space-y-2 border-t border-[#e6efe7] pt-3">
+              <div className="flex items-center justify-between">
+                <FieldLabel className="mb-0">Harga Grosir Bertingkat</FieldLabel>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setWholesaleTiers((prev) => [
+                      ...prev,
+                      { minQty: prev.length === 0 ? 3 : 5, discountPercent: 5 },
+                    ])
+                  }
+                  className="text-[11px] font-semibold text-[#c86d2d] hover:underline cursor-pointer"
+                >
+                  + Tambah Tier
+                </button>
+              </div>
+              {wholesaleTiers.length === 0 ? (
+                <p className="text-[11px] text-[#4b6b56]">
+                  Opsional: beri diskon otomatis untuk pembelian qty banyak (mis. &ge;3 unit hemat 5%).
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {wholesaleTiers.map((tier, idx) => (
+                    <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                      <div className="col-span-5">
+                        <Input
+                          type="number"
+                          min={2}
+                          value={tier.minQty}
+                          onChange={(e) =>
+                            setWholesaleTiers((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, minQty: Number(e.target.value) }
+                                  : item,
+                              ),
+                            )
+                          }
+                          placeholder="Min Qty"
+                        />
+                      </div>
+                      <div className="col-span-5">
+                        <Input
+                          type="number"
+                          min={1}
+                          max={80}
+                          value={tier.discountPercent}
+                          onChange={(e) =>
+                            setWholesaleTiers((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? {
+                                      ...item,
+                                      discountPercent: Number(e.target.value),
+                                    }
+                                  : item,
+                              ),
+                            )
+                          }
+                          placeholder="Diskon %"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWholesaleTiers((prev) =>
+                            prev.filter((_, i) => i !== idx),
+                          )
+                        }
+                        className="col-span-2 flex justify-center p-1.5 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                        title="Hapus tier"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 

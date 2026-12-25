@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Printer, Snowflake, Truck } from "lucide-react";
+import Link from "next/link";
+import { FileText, Printer, Snowflake, Tag, Truck } from "lucide-react";
+import { formatScheduledDateLabel } from "@/lib/delivery-schedule";
 import type { Order, OrderItem, orderStatusHistory } from "@/db/schema";
 import {
   bookBiteshipPickupAction,
@@ -110,10 +112,20 @@ export function OrderDetailClient({
           <p className="text-xs text-[#3f5f4b] mt-1">
             Dipesan {formatDateId(order.orderedAt)} · Segmen:{" "}
             {order.shippingSegment}
+            {order.scheduledDeliveryDate && (
+              <>
+                {" "}
+                · Jadwal Kirim:{" "}
+                <strong className="text-[#163d28]">
+                  {formatScheduledDateLabel(order.scheduledDeliveryDate) ??
+                    order.scheduledDeliveryDate}
+                </strong>
+              </>
+            )}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 print:hidden">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
           {!order.trackingNumber &&
             order.paymentStatus === "paid" &&
             order.status !== "cancelled" &&
@@ -128,13 +140,28 @@ export function OrderDetailClient({
                 Booking Pickup Biteship / Paxel
               </Button>
             )}
+          <Link
+            href={`/admin/orders/${order.id}/label`}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#bfd4c3] bg-white px-3 py-2 text-xs font-medium text-[#163d28] hover:bg-[#e6f0e8]"
+          >
+            <Tag className="w-3.5 h-3.5" />
+            Label Thermal 100×150
+          </Link>
+          <Link
+            href={`/invoice/${order.orderNumber}`}
+            target="_blank"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#bfd4c3] bg-white px-3 py-2 text-xs font-medium text-[#163d28] hover:bg-[#e6f0e8]"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            Invoice
+          </Link>
           <Button
             type="button"
             variant="outline"
             onClick={() => window.print()}
           >
             <Printer className="w-4 h-4" />
-            Cetak Packing Slip
+            Packing Slip
           </Button>
         </div>
       </div>

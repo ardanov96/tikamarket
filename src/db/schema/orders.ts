@@ -79,10 +79,13 @@ export const orders = mysqlTable(
     courierCode: varchar("courier_code", { length: 64 }),
     courierService: varchar("courier_service", { length: 120 }),
     trackingNumber: varchar("tracking_number", { length: 120 }),
+    scheduledDeliveryDate: varchar("scheduled_delivery_date", { length: 16 }),
 
     subtotalIdr: int("subtotal_idr").notNull(),
     shippingCostIdr: int("shipping_cost_idr").notNull().default(0),
     packagingFeeIdr: int("packaging_fee_idr").notNull().default(0),
+    voucherCode: varchar("voucher_code", { length: 48 }),
+    discountIdr: int("discount_idr").notNull().default(0),
     totalIdr: int("total_idr").notNull(),
 
     status: orderStatusEnum.notNull().default("new"),

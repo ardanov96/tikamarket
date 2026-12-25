@@ -6,16 +6,20 @@ import {
   AlertTriangle,
   Plus,
   ShoppingBag,
+  ShieldAlert,
   Store,
+  Tag,
 } from "lucide-react";
 import { getDb } from "@/db";
 import {
   cmsArticles,
   cmsBanners,
   cmsPages,
+  freshnessClaims,
   inventoryBatches,
   orders,
   products,
+  vouchers,
 } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +32,8 @@ export default async function AdminDashboardPage() {
     cmsTotal: 0,
     activeOrders: 0,
     paxelMarketOrders: 0,
+    pendingClaims: 0,
+    activeVouchers: 0,
   };
   let dbReady = Boolean(process.env.DATABASE_URL);
 
@@ -46,6 +52,8 @@ export default async function AdminDashboardPage() {
         artRow,
         activeOrderRow,
         paxelOrderRow,
+        claimRow,
+        voucherRow,
       ] = await Promise.all([
         db.select({ count: sql<number>`count(*)` }).from(products),
         db
@@ -78,6 +86,14 @@ export default async function AdminDashboardPage() {
           .select({ count: sql<number>`count(*)` })
           .from(orders)
           .where(eq(orders.channelType, "paxel_market")),
+        db
+          .select({ count: sql<number>`count(*)` })
+          .from(freshnessClaims)
+          .where(eq(freshnessClaims.status, "pending")),
+        db
+          .select({ count: sql<number>`count(*)` })
+          .from(vouchers)
+          .where(eq(vouchers.isActive, true)),
       ]);
 
       stats = {
@@ -90,6 +106,8 @@ export default async function AdminDashboardPage() {
           Number(artRow[0]?.count ?? 0),
         activeOrders: Number(activeOrderRow[0]?.count ?? 0),
         paxelMarketOrders: Number(paxelOrderRow[0]?.count ?? 0),
+        pendingClaims: Number(claimRow[0]?.count ?? 0),
+        activeVouchers: Number(voucherRow[0]?.count ?? 0),
       };
     } catch {
       dbReady = false;
@@ -197,6 +215,30 @@ export default async function AdminDashboardPage() {
           </div>
           <div className="text-2xl font-bold">{stats.cmsTotal}</div>
           <p className="text-[11px] text-[#4b6b56]">Banner, halaman, artikel</p>
+        </Link>
+
+        <Link
+          href="/admin/claims"
+          className="rounded-xl border border-[#c9dccd] bg-white p-5 space-y-2 hover:border-[#c86d2d] transition"
+        >
+          <div className="flex items-center justify-between text-[#3f5f4b]">
+            <span className="text-xs font-medium">Klaim Garansi Pending</span>
+            <ShieldAlert className="w-4 h-4 text-[#c86d2d]" />
+          </div>
+          <div className="text-2xl font-bold">{stats.pendingClaims}</div>
+          <p className="text-[11px] text-[#4b6b56]">Tinjau klaim kesegaran 6 jam</p>
+        </Link>
+
+        <Link
+          href="/admin/vouchers"
+          className="rounded-xl border border-[#c9dccd] bg-white p-5 space-y-2 hover:border-[#286044] transition"
+        >
+          <div className="flex items-center justify-between text-[#3f5f4b]">
+            <span className="text-xs font-medium">Voucher Promo Aktif</span>
+            <Tag className="w-4 h-4 text-[#286044]" />
+          </div>
+          <div className="text-2xl font-bold">{stats.activeVouchers}</div>
+          <p className="text-[11px] text-[#4b6b56]">Kelola diskon &amp; subsidi ongkir</p>
         </Link>
       </div>
     </div>

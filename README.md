@@ -1,21 +1,31 @@
 # Tika Fresh — E-Commerce Perkebunan Segar Pupuan, Bali
 
-Platform e-commerce **Modular Monolith** (Storefront Publik + CMS Konten + Order & Inventory Management System) untuk hasil perkebunan segar (*perishable*) dari Pupuan, Bali. Dirancang khusus untuk di-deploy ke **Hostinger (Node.js Web App + MySQL)** sebagai subdomain dari website utama.
+Platform e-commerce **Modular Monolith** (Storefront Publik + CMS Konten + Order & Inventory Management System) untuk hasil perkebunan segar (*perishable*) dari Pupuan, Tabanan, Bali. Dirancang untuk di-deploy ke **Hostinger (Node.js Web App + MySQL)** sebagai subdomain dari website utama.
 
 ## Fitur Utama
 
-- **Storefront & CMS Terpadu (`/`, `/produk`, `/info/[slug]`, `/artikel/[slug]`, `/admin/cms`)**: Hero banner, halaman statis, dan artikel kebun dikelola langsung dari dashboard CMS.
-- **Manajemen Stok *Perishable* FEFO (`/admin/products`)**: Setiap produk mendukung `storageType` (`chiller`, `frozen`, `ambient`), `shelfLifeDays`, berat kemasan dingin (`thermal bag + ice gel`), serta batch panen (`harvestDate`, `expiryDate`) dengan pengurangan stok otomatis **FEFO** (*First Expired, First Out*).
-- **Checkout Bali Instant & Paxel Nasional (`/checkout`)**:
-  - **Dalam Bali:** Map Pin-Picker (Leaflet + OpenStreetMap), validasi jarak, jam *cutoff* 12:00 WITA, dan GoSend / GrabExpress via Biteship.
+- **Storefront, Kebun Pupuan & Blog SEO (`/`, `/produk`, `/produk/[slug]`, `/blog`, `/blog/[slug]`, `/info/tentang-pupuan`)**:
+  - Video hero homepage, katalog dengan filter kondisi simpan (`Fresh` / `Frozen`), kalender musim panen Pupuan + inquiry pasokan B2B ke WhatsApp resmi, serta 10 artikel edukasi berstruktur lengkap dengan JSON-LD (`GroceryStore`, `Product`, `BlogPosting`, `BreadcrumbList`).
+  - **Harga Grosir Bertingkat**: Diskon otomatis berdasarkan kuantitas pembelian yang dihitung konsisten di detail produk, keranjang, dan server checkout.
+  - **Restock Alert Musiman**: Pengingat via email/WhatsApp saat stok buah musiman habis, dengan pemicu notifikasi otomatis saat admin menginput batch panen baru.
+- **Manajemen Stok *Perishable* FEFO (`/admin/products`)**:
+  - Mendukung `storageType` (`chiller`, `frozen`, `ambient`), `shelfLifeDays`, berat kemasan dingin (`thermal bag + ice gel`), tier grosir, serta batch panen (`harvestDate`, `expiryDate`) dengan pengurangan stok **FEFO** (*First Expired, First Out*).
+- **Checkout Bali Instant, Paxel Nasional & Voucher (`/checkout`)**:
+  - **Dalam Bali:** Map Pin-Picker (Leaflet + OpenStreetMap), validasi jarak, GoSend / GrabExpress via Biteship.
   - **Luar Kota (Nasional):** Paxel Same-Day / Next-Day / Frozen-Chiller via Biteship dengan penambahan otomatis berat & biaya kemasan dingin.
-- **Payment Gateway & Stock Reservation (`/api/checkout`, `/api/webhooks/payment`, `/api/cron/expire-orders`)**:
-  - Mendukung **Midtrans Snap** & **Xendit Invoice** (plus mode `dev_mock` untuk pengujian lokal).
-  - Stok batch di-reserve 45 menit saat checkout; jika pembayaran gagal/kedaluwarsa, cron mengembalikan stok batch otomatis.
-- **OMS & Sinkronisasi Paxel Market (`/admin/orders`, `/admin/channels`)**:
-  - Booking pickup Biteship/Paxel 1-klik, cetak *packing slip*, update status/resi + notifikasi WhatsApp.
-  - Modul `paxel_market` untuk mencatat/import CSV order dari aplikasi Paxel Merchant dan menghitung kuota aman (`Stok Pusat - Safety Buffer`).
-- **Analitik & Monitoring Spoilage (`/admin/analytics`)**: Omzet 7/30 hari, breakdown channel, produk terlaris, dan daftar batch kritis mendekati/melewati kedaluwarsa.
+  - **Jadwal Tanggal Kirim & Kuota Harian:** Pemilihan tanggal kirim operasional (Senin–Sabtu) mengikuti jam *cutoff* WITA, tanggal libur kebun, dan kuota order harian (`/admin/settings`).
+  - **Kode Voucher Promo (`/admin/vouchers`):** Diskon nominal tetap, persentase dengan batas maksimal, atau subsidi ongkir, dengan pemulihan kuota otomatis bila order gagal/kedaluwarsa.
+  - **Opsi Pesan Manual WhatsApp:** Terhubung langsung ke WhatsApp Business owner (`+62 856-4545-4897`).
+- **Portal Pembeli (`/akun`), Lacak (`/lacak`), Invoice & Klaim Garansi 6 Jam**:
+  - Riwayat pesanan, buku alamat tersimpan (`customer_addresses`) untuk auto-fill & pilihan alamat 1-klik saat checkout, serta fitur **Beli Lagi**.
+  - **Invoice Resmi Printable (`/invoice/[orderNumber]`)** dan **Label Pengiriman Thermal `100×150mm` (`/admin/orders/[id]/label`)**.
+  - **Klaim Garansi Kesegaran 6 Jam (`/lacak` & `/admin/claims`)**: Unggah foto bukti kerusakan/mencair dan proses keputusan refund/kirim ulang dari panel admin.
+  - **Ulasan Pembeli Terverifikasi (`/produk/[slug]` & `/admin/reviews`)**: Rating & ulasan terverifikasi lengkap dengan tag kota tujuan dan kurir.
+- **Notifikasi Email Transaksional & Alert Real-Time Owner**:
+  - Email otomatis ke pelanggan via SMTP Hostinger (`nodemailer`) atau Resend (`RESEND_API_KEY`) saat pembayaran lunas, resi/status pengiriman berubah, dan hasil review klaim.
+  - Alert cepat ke **Telegram Bot** dan/atau **Email Owner** setiap ada order baru lunas, konflik pembayaran telat, klaim garansi 6 jam masuk, dan peringatan batch mendekati kedaluwarsa.
+- **OMS, Paxel Market, CRM & Analitik (`/admin/orders`, `/admin/channels`, `/admin/customers`, `/admin/analytics`)**:
+  - Booking pickup Biteship/Paxel 1-klik, sinkronisasi stok & order `paxel_market`, direktori CRM pelanggan + Export CSV, analitik omzet 7/30 hari, spoilage batch, ringkasan klaim garansi, serta opsional event GA4 & Meta Pixel.
 
 ---
 
@@ -39,7 +49,7 @@ Platform e-commerce **Modular Monolith** (Storefront Publik + CMS Konten + Order
    ```bash
    pnpm dev
    ```
-   Buka `http://localhost:3000` (Storefront) atau `http://localhost:3000/register` untuk membuat akun admin pertama.
+   Buka `http://localhost:3000` (Storefront), `http://localhost:3000/akun` (Akun Pembeli), atau `http://localhost:3000/register` untuk membuat akun pertama (otomatis menjadi `admin`).
 
 ---
 
@@ -55,46 +65,40 @@ Platform e-commerce **Modular Monolith** (Storefront Publik + CMS Konten + Order
 
 ### 2. Buat Subdomain & Node.js Web App
 1. Di **Domains → Subdomains**, buat subdomain (mis. `shop.domainanda.com`).
-2. Di **Websites / Node.js Web App** (paket Business/Cloud Hosting), pilih subdomain tersebut dan hubungkan ke repository GitHub project ini (atau upload arsip ZIP).
+2. Di **Websites / Node.js Web App** (paket Business/Cloud Hosting), hubungkan repository GitHub ini.
 3. Atur konfigurasi aplikasi:
    - **Node.js Version:** `22.x`
    - **Build Command:** `pnpm install && pnpm build`
    - **Start Command:** `pnpm start`
 
 ### 3. Isi Environment Variables di Panel Hostinger
-Minimal isi variabel berikut (lihat `.env.example` untuk daftar lengkap):
-- `DATABASE_URL` = connection string MySQL Hostinger
-- `BETTER_AUTH_SECRET` = random 32+ karakter
-- `BETTER_AUTH_URL` = `https://shop.domainanda.com`
-- `NEXT_PUBLIC_APP_URL` = `https://shop.domainanda.com`
-- `CRON_SECRET` = random 16+ karakter
-- `BITESHIP_API_KEY` = API key production Biteship
-- `PAYMENT_PROVIDER` = `midtrans` atau `xendit` + key masing-masing
+Lihat `.env.example` untuk daftar lengkap, termasuk:
+- Inti: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `CRON_SECRET`
+- Kurir & Pembayaran: `BITESHIP_API_KEY`, `BITESHIP_WEBHOOK_SECRET`, `PAYMENT_PROVIDER`, key Midtrans/Xendit
+- Notifikasi & Alert: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` (atau `RESEND_API_KEY`), serta `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `OWNER_ALERT_EMAIL`
+- Pemasaran (opsional): `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID`
 
-### 4. Jalankan Migrasi Database & Buat Admin Pertama
-Melalui **SSH Access** di Hostinger (atau Terminal lokal jika remote MySQL dibuka):
+### 4. Jalankan Migrasi Database & Seed Awal
 ```bash
 pnpm db:migrate
-pnpm db:seed   # opsional: mengisi produk contoh Pupuan & halaman CMS awal
-```
-Kemudian buka `https://shop.domainanda.com/register` untuk mendaftarkan akun pertama (otomatis menjadi `admin`).
-
-### 5. Aktifkan Cron Job Auto-Release Stok Perishable
-Di **hPanel → Advanced → Cron Jobs**, tambahkan jadwal setiap **10 menit** (`*/10 * * * *`):
-```bash
-curl -sS -H "Authorization: Bearer <CRON_SECRET>" https://shop.domainanda.com/api/cron/expire-orders > /dev/null
+pnpm db:seed   # opsional: 10 produk Pupuan, 10 blog SEO, 2 voucher promo
 ```
 
-### 6. Daftarkan Webhook URL
-- **Midtrans / Xendit Payment Notification URL:** `https://shop.domainanda.com/api/webhooks/payment`
-- **Biteship Tracking Webhook URL:** `https://shop.domainanda.com/api/webhooks/biteship?token=<BITESHIP_WEBHOOK_SECRET>`
-- **Cek Kesehatan Aplikasi:** `https://shop.domainanda.com/api/health`
+### 5. Aktifkan Cron Job & Webhook URL
+- **Cron hPanel (setiap 10 menit `*/10 * * * *`):**
+  ```bash
+  curl -sS -H "Authorization: Bearer <CRON_SECRET>" https://shop.domainanda.com/api/cron/expire-orders > /dev/null
+  ```
+- **Midtrans / Xendit Notification URL:** `https://shop.domainanda.com/api/webhooks/payment`
+- **Biteship Webhook URL:** `https://shop.domainanda.com/api/webhooks/biteship?token=<BITESHIP_WEBHOOK_SECRET>`
+- **Healthcheck URL:** `https://shop.domainanda.com/api/health`
 
 ---
 
 ## Quality Checks
 
 ```bash
+pnpm test
 pnpm typecheck
 pnpm lint
 pnpm build

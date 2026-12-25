@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -13,10 +13,12 @@ import {
   paymentTransactions,
   products,
   productVariants,
+  vouchers,
 } from "@/db/schema";
 import { assertAdminSession } from "@/lib/admin-auth";
 import { summarizePerishableCart } from "@/lib/cart-utils";
 import { deductStockFefo, restoreStockBatches } from "@/lib/inventory/fefo";
+import { sendCustomerOrderEmail } from "@/lib/notifications/email";
 import { sendWhatsAppOrderUpdate } from "@/lib/notifications/whatsapp";
 import type { BatchAllocationRecord } from "@/lib/order-service";
 import { getShippingProvider } from "@/lib/shipping";
@@ -87,6 +89,12 @@ export async function updateOrderStatusAction(
           new Set(allocations.map((a) => a.productId)),
         );
       }
+      if (order.voucherCode && order.paymentStatus === "pending") {
+        await tx
+          .update(vouchers)
+          .set({ usedCount: sql`GREATEST(0, ${vouchers.usedCount} - 1)` })
+          .where(eq(vouchers.code, order.voucherCode));
+      }
     }
 
     await tx
@@ -116,14 +124,34 @@ export async function updateOrderStatusAction(
     targetOrder &&
     ["packed", "shipped", "delivered"].includes(parsed.status)
   ) {
-    await sendWhatsAppOrderUpdate({
-      phone: targetOrder.customerPhone,
-      orderNumber: targetOrder.orderNumber,
-      customerName: targetOrder.customerName,
-      statusLabel: parsed.status.toUpperCase(),
-      trackingNumber:
-        parsed.trackingNumber?.trim() || targetOrder.trackingNumber,
-    }).catch(() => null);
+    const trackingNo =
+      parsed.trackingNumber?.trim() || targetOrder.trackingNumber;
+    const statusLabelMap: Record<string, string> = {
+      packed: "Sedang Dikemas dengan Cold-Pack",
+      shipped: "Pesanan Sedang Dikirim Kurir",
+      delivered: "Pesanan Telah Diterima",
+    };
+
+    await Promise.all([
+      sendWhatsAppOrderUpdate({
+        phone: targetOrder.customerPhone,
+        orderNumber: targetOrder.orderNumber,
+        customerName: targetOrder.customerName,
+        statusLabel: parsed.status.toUpperCase(),
+        trackingNumber: trackingNo,
+      }).catch(() => null),
+      sendCustomerOrderEmail({
+        to: targetOrder.customerEmail,
+        orderNumber: targetOrder.orderNumber,
+        customerName: targetOrder.customerName,
+        status: parsed.status,
+        totalIdr: targetOrder.totalIdr,
+        courierCode: parsed.courierCode?.trim() || targetOrder.courierCode,
+        courierService: targetOrder.courierService,
+        trackingNumber: trackingNo,
+        eventTitle: statusLabelMap[parsed.status] ?? "Pembaruan Status Pesanan",
+      }).catch(() => null),
+    ]);
   }
 
   revalidatePath("/admin/orders");

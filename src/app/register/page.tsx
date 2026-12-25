@@ -19,7 +19,7 @@ export default function RegisterPage() {
           </Link>
           <h1 className="text-2xl font-bold tracking-tight">Daftar Akun</h1>
           <p className="text-xs text-[#4b6b56]">
-            Akun pertama otomatis menjadi Admin toko
+            Simpan alamat pengiriman &amp; pantau riwayat pesanan kebun Pupuan
           </p>
         </div>
         <RegisterForm />

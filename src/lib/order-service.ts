@@ -1,14 +1,18 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   orders,
   orderItems,
   orderStatusHistory,
   paymentTransactions,
+  vouchers,
 } from "@/db/schema";
 import { deductStockFefo, restoreStockBatches } from "@/lib/inventory/fefo";
+import { sendCustomerOrderEmail } from "@/lib/notifications/email";
+import { notifyOwnerAlert } from "@/lib/notifications/owner-alert";
 import type { ParsedPaymentWebhook } from "@/lib/payment/base";
 import { syncProductStockToChannels } from "@/lib/sync/stock";
+import { formatRupiah } from "@/lib/utils";
 
 export interface BatchAllocationRecord {
   productId: string;
@@ -22,6 +26,11 @@ export async function applyPaymentStatusTransition(
 ): Promise<{ found: boolean; alreadyProcessed: boolean; status?: string }> {
   const db = getDb();
   let touchedProductIds: string[] = [];
+  let notifyPaidOrder: typeof orders.$inferSelect | null = null;
+  let notifyLateConflictOrder: {
+    order: typeof orders.$inferSelect;
+    error: string;
+  } | null = null;
 
   const result = await db.transaction(async (tx) => {
     const [order] = await tx
@@ -114,10 +123,12 @@ export async function applyPaymentStatusTransition(
               "Pembayaran diterima setelah kedaluwarsa; stok FEFO berhasil dialokasikan ulang.",
           });
 
+          notifyPaidOrder = order;
           return { found: true, alreadyProcessed: false, status: "confirmed" };
         }
 
         // Stok sudah habis: catat pembayaran masuk agar tidak hilang, tapi tahan di cancelled + flag konflik
+        notifyLateConflictOrder = { order, error: reAllocationError };
         await tx
           .update(orders)
           .set({
@@ -181,6 +192,7 @@ export async function applyPaymentStatusTransition(
         reason: "Pembayaran berhasil dikonfirmasi.",
       });
 
+      notifyPaidOrder = order;
       return { found: true, alreadyProcessed: false, status: "confirmed" };
     }
 
@@ -195,6 +207,13 @@ export async function applyPaymentStatusTransition(
         touchedProductIds = Array.from(
           new Set(allocations.map((a) => a.productId)),
         );
+      }
+
+      if (order.voucherCode) {
+        await tx
+          .update(vouchers)
+          .set({ usedCount: sql`GREATEST(0, ${vouchers.usedCount} - 1)` })
+          .where(eq(vouchers.code, order.voucherCode));
       }
 
       await tx
@@ -231,6 +250,48 @@ export async function applyPaymentStatusTransition(
 
   for (const productId of touchedProductIds) {
     await syncProductStockToChannels(productId).catch(() => null);
+  }
+
+  if (notifyPaidOrder) {
+    const o: typeof orders.$inferSelect = notifyPaidOrder;
+    await Promise.all([
+      sendCustomerOrderEmail({
+        to: o.customerEmail,
+        orderNumber: o.orderNumber,
+        customerName: o.customerName,
+        status: "confirmed",
+        totalIdr: o.totalIdr,
+        courierCode: o.courierCode,
+        courierService: o.courierService,
+        trackingNumber: o.trackingNumber,
+        scheduledDeliveryDate: o.scheduledDeliveryDate,
+        eventTitle: "Pembayaran Berhasil Dikonfirmasi",
+      }).catch(() => null),
+      notifyOwnerAlert({
+        title: `Order Baru Lunas (#${o.orderNumber})`,
+        lines: [
+          `Pembeli: ${o.customerName} (${o.customerPhone})`,
+          `Tujuan: ${o.shippingAddress.city}, ${o.shippingAddress.province}`,
+          `Kurir: ${(o.courierCode ?? "-").toUpperCase()} (${o.courierService ?? "-"})`,
+          o.scheduledDeliveryDate ? `Jadwal Kirim: ${o.scheduledDeliveryDate}` : null,
+          `Total Bayar: ${formatRupiah(o.totalIdr)}`,
+        ].filter(Boolean) as string[],
+        linkPath: `/admin/orders/${o.id}`,
+      }).catch(() => null),
+    ]);
+  }
+
+  if (notifyLateConflictOrder) {
+    const c: { order: typeof orders.$inferSelect; error: string } = notifyLateConflictOrder;
+    await notifyOwnerAlert({
+      title: `PERHATIAN: Konflik Pembayaran Telat (#${c.order.orderNumber})`,
+      lines: [
+        `Dana masuk setelah batas reservasi habis, namun stok batch kosong (${c.error}).`,
+        `Pembeli: ${c.order.customerName} (${c.order.customerPhone})`,
+        `Total: ${formatRupiah(c.order.totalIdr)} — Segera proses refund atau jadwalkan ulang.`,
+      ],
+      linkPath: `/admin/orders/${c.order.id}`,
+    }).catch(() => null);
   }
 
   return result;

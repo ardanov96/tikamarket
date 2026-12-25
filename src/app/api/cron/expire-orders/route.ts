@@ -1,9 +1,16 @@
 import { timingSafeEqual } from "node:crypto";
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq, gt, lt, lte, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { orders, orderStatusHistory, paymentTransactions } from "@/db/schema";
+import {
+  inventoryBatches,
+  orders,
+  orderStatusHistory,
+  paymentTransactions,
+  vouchers,
+} from "@/db/schema";
 import { restoreStockBatches } from "@/lib/inventory/fefo";
+import { notifyOwnerAlert } from "@/lib/notifications/owner-alert";
 import type { BatchAllocationRecord } from "@/lib/order-service";
 import { syncProductStockToChannels } from "@/lib/sync/stock";
 
@@ -57,6 +64,13 @@ export async function GET(request: NextRequest) {
         for (const a of allocations) touchedProductIds.add(a.productId);
       }
 
+      if (order.voucherCode) {
+        await tx
+          .update(vouchers)
+          .set({ usedCount: sql`GREATEST(0, ${vouchers.usedCount} - 1)` })
+          .where(eq(vouchers.code, order.voucherCode));
+      }
+
       await tx
         .update(orders)
         .set({
@@ -86,5 +100,38 @@ export async function GET(request: NextRequest) {
     await syncProductStockToChannels(productId).catch(() => null);
   }
 
-  return NextResponse.json({ ok: true, expiredCount });
+  // Cek batch segar yang mendekati kedaluwarsa dalam 24 jam ke depan untuk alert owner
+  const tomorrow = new Date(now.getTime() + 86400_000);
+  const expiringBatches = await db
+    .select({
+      batchCode: inventoryBatches.batchCode,
+      qtyRemaining: inventoryBatches.qtyRemaining,
+      expiryDate: inventoryBatches.expiryDate,
+    })
+    .from(inventoryBatches)
+    .where(
+      and(
+        gt(inventoryBatches.qtyRemaining, 0),
+        gt(inventoryBatches.expiryDate, now),
+        lte(inventoryBatches.expiryDate, tomorrow),
+      ),
+    )
+    .limit(10);
+
+  if (expiringBatches.length > 0) {
+    await notifyOwnerAlert({
+      title: `Peringatan Batch Mendekati Kedaluwarsa (${expiringBatches.length} batch)`,
+      lines: expiringBatches.map(
+        (b) =>
+          `${b.batchCode}: sisa ${b.qtyRemaining} unit (kedaluwarsa ${b.expiryDate.toLocaleDateString("id-ID")})`,
+      ),
+      linkPath: "/admin/analytics",
+    }).catch(() => null);
+  }
+
+  return NextResponse.json({
+    ok: true,
+    expiredCount,
+    expiringBatchAlerts: expiringBatches.length,
+  });
 }

@@ -232,6 +232,7 @@ function makeSimpleProduct(input: {
   weightGrams: number;
   stock: number;
   imageUrl: string;
+  wholesaleTiers?: Array<{ minQty: number; discountPercent: number }>;
   variants?: ProductVariant[];
 }): PublicProductItem {
   return {
@@ -254,7 +255,10 @@ function makeSimpleProduct(input: {
       stock: input.stock,
       lowStockThreshold: 5,
       status: "active",
-      metadata: null,
+      metadata:
+        input.wholesaleTiers && input.wholesaleTiers.length > 0
+          ? { wholesaleTiers: input.wholesaleTiers }
+          : null,
       createdAt: now,
       updatedAt: now,
     },
@@ -292,6 +296,10 @@ export const SAMPLE_PRODUCTS: PublicProductItem[] = [
     weightGrams: 1000,
     stock: 30,
     imageUrl: "/images/manggis-pupuan.jpg",
+    wholesaleTiers: [
+      { minQty: 3, discountPercent: 5 },
+      { minQty: 5, discountPercent: 10 },
+    ],
     variants: [
       {
         id: "sample-var-1a",
@@ -354,6 +362,10 @@ export const SAMPLE_PRODUCTS: PublicProductItem[] = [
     weightGrams: 1000,
     stock: 40,
     imageUrl: "/images/alpukat-pupuan.jpg",
+    wholesaleTiers: [
+      { minQty: 3, discountPercent: 5 },
+      { minQty: 6, discountPercent: 10 },
+    ],
   }),
   makeSimpleProduct({
     id: "sample-prod-4",
@@ -372,6 +384,10 @@ export const SAMPLE_PRODUCTS: PublicProductItem[] = [
     weightGrams: 250,
     stock: 50,
     imageUrl: "/images/kopi-pupuan.jpg",
+    wholesaleTiers: [
+      { minQty: 4, discountPercent: 8 },
+      { minQty: 10, discountPercent: 15 },
+    ],
     variants: [
       {
         id: "sample-var-4a",
@@ -452,6 +468,10 @@ export const SAMPLE_PRODUCTS: PublicProductItem[] = [
     weightGrams: 500,
     stock: 28,
     imageUrl: "/images/kakao-pupuan.jpg",
+    wholesaleTiers: [
+      { minQty: 4, discountPercent: 8 },
+      { minQty: 10, discountPercent: 15 },
+    ],
   }),
   makeSimpleProduct({
     id: "sample-prod-8",

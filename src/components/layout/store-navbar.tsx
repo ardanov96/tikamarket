@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag, User, X } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { BrandLogo } from "@/components/layout/brand-logo";
@@ -63,6 +63,15 @@ export function StoreNavbar() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/akun"
+              aria-label="Akun & Riwayat Pesanan"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#bfd4c3] bg-white px-3 py-2 text-xs font-medium text-[#163d28] hover:bg-[#e5f0e7] transition"
+            >
+              <User className="h-4 w-4 text-[#286044]" />
+              <span>Akun</span>
+            </Link>
+
             <button
               type="button"
               onClick={openCart}
@@ -114,6 +123,19 @@ export function StoreNavbar() {
                 </Link>
               );
             })}
+            <Link
+              href="/akun"
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                "py-2.5 px-3 rounded-lg transition flex items-center gap-2",
+                pathname.startsWith("/akun")
+                  ? "bg-[#dceadf] font-semibold text-[#163d28]"
+                  : "text-[#2c523c] hover:bg-[#dceadf]/60",
+              )}
+            >
+              <User className="h-4 w-4" />
+              <span>Akun &amp; Riwayat Pesanan</span>
+            </Link>
           </nav>
         )}
       </header>

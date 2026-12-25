@@ -6,11 +6,13 @@ import {
   cmsPages,
   inventoryBatches,
   productImages,
+  productReviews,
   products,
   productVariants,
   type CmsArticle,
   type CmsBanner,
   type CmsPage,
+  type ProductReview,
 } from "@/db/schema";
 import {
   SAMPLE_ARTICLES,
@@ -19,6 +21,7 @@ import {
   SAMPLE_PRODUCTS,
   type PublicProductItem,
 } from "@/lib/sample-catalog";
+import { getFallbackProductReviews } from "@/lib/sample-reviews";
 
 export type { PublicProductItem };
 
@@ -182,6 +185,32 @@ export async function listPublishedArticles(): Promise<CmsArticle[]> {
     }
   }
   return SAMPLE_ARTICLES;
+}
+
+export async function listProductReviews(
+  productId: string,
+  productSlug?: string,
+): Promise<ProductReview[]> {
+  if (process.env.DATABASE_URL) {
+    try {
+      const db = getDb();
+      const rows = await db
+        .select()
+        .from(productReviews)
+        .where(
+          and(
+            eq(productReviews.productId, productId),
+            eq(productReviews.isPublished, true),
+          ),
+        )
+        .orderBy(desc(productReviews.createdAt))
+        .limit(20);
+      if (rows.length > 0) return rows;
+    } catch {
+      // Fallback ke sample reviews
+    }
+  }
+  return getFallbackProductReviews(productId, productSlug);
 }
 
 export async function getPublicArticleBySlug(

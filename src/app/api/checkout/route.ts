@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
@@ -10,6 +10,7 @@ import {
   paymentTransactions,
   products,
   productVariants,
+  vouchers,
 } from "@/db/schema";
 import { summarizePerishableCart } from "@/lib/cart-utils";
 import { deductStockFefo, restoreStockBatches } from "@/lib/inventory/fefo";
@@ -25,6 +26,16 @@ import { getShippingProvider } from "@/lib/shipping";
 import { calculateHaversineKm } from "@/lib/shipping/biteship";
 import { getSession } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import {
+  getAvailableDeliveryDates,
+  isValidScheduledDate,
+} from "@/lib/delivery-schedule";
+import { getDeliveryScheduleConfig } from "@/lib/settings";
+import { evaluateVoucherDiscount, normalizeVoucherCode } from "@/lib/vouchers";
+import {
+  getProductWholesaleTiers,
+  resolveTieredUnitPrice,
+} from "@/lib/wholesale";
 
 const checkoutSchema = z.object({
   customerName: z.string().min(2, "Nama penerima wajib diisi").max(191),
@@ -40,6 +51,8 @@ const checkoutSchema = z.object({
   lng: z.number().optional(),
   courierCode: z.string().min(1, "Pilih kurir pengiriman"),
   courierService: z.string().min(1, "Pilih layanan pengiriman"),
+  scheduledDeliveryDate: z.string().max(16).optional(),
+  voucherCode: z.string().max(48).optional(),
   notes: z.string().max(500).optional(),
   items: z
     .array(
@@ -156,12 +169,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const unitPriceIdr = variant ? variant.priceIdr : product.basePriceIdr;
+    const baseUnitPriceIdr = variant ? variant.priceIdr : product.basePriceIdr;
+    const wholesaleTiers = getProductWholesaleTiers(product.metadata);
+    const { unitPriceIdr } = resolveTieredUnitPrice(
+      baseUnitPriceIdr,
+      reqItem.quantity,
+      wholesaleTiers,
+    );
     const weightGrams = variant ? variant.weightGrams : product.weightGrams;
     const sku = variant ? variant.sku : product.sku;
 
     summaryInputs.push({
-      priceIdr: unitPriceIdr,
+      priceIdr: baseUnitPriceIdr,
+      wholesaleTiers,
       weightGrams,
       packagingWeightGrams: product.packagingWeightGrams,
       requiresColdPackaging: product.requiresColdPackaging,
@@ -241,7 +261,28 @@ export async function POST(request: NextRequest) {
   const subtotalIdr = summary.subtotalIdr;
   const shippingCostIdr = chosenRate.priceIdr;
   const packagingFeeIdr = summary.hasColdItems ? COLD_PACKAGING_FEE_IDR : 0;
-  const totalIdr = subtotalIdr + shippingCostIdr + packagingFeeIdr;
+
+  const scheduleConfig = await getDeliveryScheduleConfig();
+  let scheduledDeliveryDate = data.scheduledDeliveryDate?.trim() || null;
+  if (
+    scheduledDeliveryDate &&
+    !isValidScheduledDate(scheduledDeliveryDate, new Date(), scheduleConfig)
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Tanggal pengiriman yang dipilih penuh, libur, atau melewati batas jam cutoff.",
+      },
+      { status: 400 },
+    );
+  }
+  if (!scheduledDeliveryDate) {
+    scheduledDeliveryDate =
+      getAvailableDeliveryDates(new Date(), 1, scheduleConfig)[0]?.date ?? null;
+  }
+  const requestedVoucherCode = data.voucherCode?.trim()
+    ? normalizeVoucherCode(data.voucherCode)
+    : null;
   const orderNumber = generateOrderNumber();
   const reservedUntil = new Date(
     Date.now() + ORDER_RESERVATION_MINUTES * 60_000,
@@ -249,10 +290,62 @@ export async function POST(request: NextRequest) {
 
   const paymentProvider = getPaymentProvider();
   let createdOrderId = "";
+  let appliedVoucherCode: string | null = null;
+  let discountIdr = 0;
+  let totalIdr = subtotalIdr + shippingCostIdr + packagingFeeIdr;
   const allAllocations: BatchAllocationRecord[] = [];
 
   try {
     await db.transaction(async (tx) => {
+      if (requestedVoucherCode) {
+        const [voucher] = await tx
+          .select()
+          .from(vouchers)
+          .where(eq(vouchers.code, requestedVoucherCode))
+          .limit(1);
+
+        if (!voucher) {
+          throw new Error(`Kode voucher "${requestedVoucherCode}" tidak ditemukan.`);
+        }
+
+        const evalRes = evaluateVoucherDiscount(voucher, {
+          subtotalIdr,
+          shippingCostIdr,
+        });
+        if (!evalRes.valid) {
+          throw new Error(evalRes.error ?? "Voucher tidak dapat diterapkan.");
+        }
+
+        const claimed = await tx
+          .update(vouchers)
+          .set({ usedCount: sql`${vouchers.usedCount} + 1` })
+          .where(
+            and(
+              eq(vouchers.id, voucher.id),
+              or(
+                isNull(vouchers.usageLimit),
+                lt(vouchers.usedCount, vouchers.usageLimit),
+              ),
+            ),
+          );
+
+        const affectedRows =
+          typeof (claimed as unknown as { affectedRows?: number })?.affectedRows ===
+          "number"
+            ? (claimed as unknown as { affectedRows: number }).affectedRows
+            : 1;
+        if (affectedRows === 0) {
+          throw new Error("Kuota pemakaian voucher baru saja habis.");
+        }
+
+        appliedVoucherCode = evalRes.code;
+        discountIdr = evalRes.discountIdr;
+        totalIdr = Math.max(
+          0,
+          subtotalIdr + shippingCostIdr + packagingFeeIdr - discountIdr,
+        );
+      }
+
       createdOrderId = crypto.randomUUID();
       const itemBatches = new Map<number, string | null>();
 
@@ -297,9 +390,12 @@ export async function POST(request: NextRequest) {
         shippingSegment: data.shippingSegment,
         courierCode: chosenRate.courierCode,
         courierService: chosenRate.courierService,
+        scheduledDeliveryDate,
         subtotalIdr,
         shippingCostIdr,
         packagingFeeIdr,
+        voucherCode: appliedVoucherCode,
+        discountIdr,
         totalIdr,
         status: "new",
         paymentStatus: "pending",
@@ -377,6 +473,8 @@ export async function POST(request: NextRequest) {
       })),
       shippingCostIdr,
       packagingFeeIdr,
+      discountIdr,
+      voucherCode: appliedVoucherCode,
       successRedirectUrl: statusUrl,
       failureRedirectUrl: statusUrl,
     });
@@ -396,15 +494,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       orderNumber,
       totalIdr,
+      discountIdr,
+      voucherCode: appliedVoucherCode,
       provider: invoice.provider,
       paymentUrl: invoice.paymentUrl,
       snapToken: invoice.snapToken,
     });
   } catch (err) {
-    // Kembalikan reservasi stok jika gagal membuat invoice pembayaran
+    // Kembalikan reservasi stok & kuota voucher jika gagal membuat invoice pembayaran
     await db.transaction(async (tx) => {
       if (allAllocations.length > 0) {
         await restoreStockBatches(tx, allAllocations);
+      }
+      if (appliedVoucherCode) {
+        await tx
+          .update(vouchers)
+          .set({ usedCount: sql`GREATEST(0, ${vouchers.usedCount} - 1)` })
+          .where(eq(vouchers.code, appliedVoucherCode));
       }
       await tx
         .update(orders)

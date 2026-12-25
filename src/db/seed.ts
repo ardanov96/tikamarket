@@ -1,13 +1,16 @@
 import { existsSync } from "node:fs";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "./index";
 import {
   cmsArticles,
   cmsBanners,
   cmsPages,
   inventoryBatches,
+  orders,
   productImages,
+  productReviews,
   products,
+  vouchers,
 } from "./schema";
 import { syncProductStockFromBatches } from "../lib/inventory/fefo";
 import {
@@ -16,6 +19,10 @@ import {
   SAMPLE_PAGES,
   SAMPLE_PRODUCTS,
 } from "../lib/sample-catalog";
+import {
+  SAMPLE_REVIEW_ITEMS,
+  SAMPLE_REVIEW_ORDERS,
+} from "../lib/sample-reviews";
 
 if (!process.env.DATABASE_URL && existsSync(".env.local")) {
   process.loadEnvFile(".env.local");
@@ -55,6 +62,7 @@ async function seed() {
         stock: 0,
         lowStockThreshold: p.lowStockThreshold,
         status: p.status,
+        metadata: p.metadata,
       });
 
       const img = item.images[0];
@@ -135,7 +143,121 @@ async function seed() {
     }
   }
 
-  console.log("Seed 10 produk & 10 blog tika-fresh selesai.");
+  const sampleVouchers = [
+    {
+      code: "PUPUANSEGAR",
+      description: "Potongan langsung Rp 15.000 belanja hasil kebun Pupuan",
+      discountType: "fixed_amount" as const,
+      discountValue: 15000,
+      minSubtotalIdr: 100000,
+    },
+    {
+      code: "SUBSIDIONGKIR",
+      description: "Subsidi ongkir dingin & instan hingga Rp 15.000",
+      discountType: "free_shipping" as const,
+      discountValue: 15000,
+      minSubtotalIdr: 120000,
+    },
+  ];
+
+  for (const v of sampleVouchers) {
+    const existing = await db
+      .select({ id: vouchers.id })
+      .from(vouchers)
+      .where(eq(vouchers.code, v.code))
+      .limit(1);
+    if (existing.length === 0) {
+      await db.insert(vouchers).values({
+        code: v.code,
+        description: v.description,
+        discountType: v.discountType,
+        discountValue: v.discountValue,
+        minSubtotalIdr: v.minSubtotalIdr,
+        isActive: true,
+      });
+    }
+  }
+
+  // Seed 3 sample delivered orders & 24 ulasan terverifikasi lintas 10 produk
+  const orderIdBySlot = new Map<number, string>();
+  for (const so of SAMPLE_REVIEW_ORDERS) {
+    const existingOrder = await db
+      .select({ id: orders.id })
+      .from(orders)
+      .where(eq(orders.orderNumber, so.orderNumber))
+      .limit(1);
+
+    if (existingOrder[0]?.id) {
+      orderIdBySlot.set(so.slot, existingOrder[0].id);
+    } else {
+      const orderId = crypto.randomUUID();
+      await db.insert(orders).values({
+        id: orderId,
+        orderNumber: so.orderNumber,
+        channelType: "webstore",
+        customerName: so.customerName,
+        customerPhone: so.customerPhone,
+        shippingAddress: {
+          name: so.customerName,
+          phone: so.customerPhone,
+          address: "Alamat Pelanggan Terverifikasi",
+          city: so.city,
+          province: so.province,
+          postalCode: so.postalCode,
+        },
+        shippingSegment:
+          so.province === "Bali" ? "local_instant" : "domestic_perishable",
+        courierCode: so.courierCode,
+        courierService: so.courierService,
+        subtotalIdr: 120000,
+        shippingCostIdr: 15000,
+        packagingFeeIdr: 5000,
+        totalIdr: 140000,
+        status: "delivered",
+        paymentStatus: "paid",
+      });
+      orderIdBySlot.set(so.slot, orderId);
+    }
+  }
+
+  for (const rev of SAMPLE_REVIEW_ITEMS) {
+    const orderId = orderIdBySlot.get(rev.orderSlot);
+    if (!orderId) continue;
+    const [prod] = await db
+      .select({ id: products.id })
+      .from(products)
+      .where(eq(products.slug, rev.productSlug))
+      .limit(1);
+    if (!prod) continue;
+
+    const existingRev = await db
+      .select({ id: productReviews.id })
+      .from(productReviews)
+      .where(
+        and(
+          eq(productReviews.orderId, orderId),
+          eq(productReviews.productId, prod.id),
+        ),
+      )
+      .limit(1);
+
+    if (existingRev.length === 0) {
+      await db.insert(productReviews).values({
+        productId: prod.id,
+        orderId,
+        orderNumber: `TF-SEED-REV-0${rev.orderSlot}`,
+        reviewerName: rev.reviewerName,
+        reviewerCity: rev.reviewerCity,
+        courierLabel: rev.courierLabel,
+        rating: rev.rating,
+        comment: rev.comment,
+        isPublished: true,
+        createdAt: new Date(now.getTime() - rev.daysAgo * 86400_000),
+      });
+    }
+  }
+
+  console.log("Seed 10 produk, 10 blog, 2 voucher, & 24 ulasan tika-fresh selesai.");
   process.exit(0);
 }
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { summarizePerishableCart } from "@/lib/cart-utils";
 import { listPublicProducts } from "@/lib/catalog";
+import { getProductWholesaleTiers } from "@/lib/wholesale";
 
 const validateSchema = z.object({
   items: z
@@ -78,6 +79,7 @@ export async function POST(request: NextRequest) {
 
     const stock = variant ? variant.stock : product.stock;
     const priceIdr = variant ? variant.priceIdr : product.basePriceIdr;
+    const wholesaleTiers = getProductWholesaleTiers(product.metadata);
     const weightGrams = variant ? variant.weightGrams : product.weightGrams;
     const allowedQty = Math.min(reqItem.quantity, Math.max(0, stock));
 
@@ -88,6 +90,7 @@ export async function POST(request: NextRequest) {
     if (allowedQty > 0) {
       summaryInputs.push({
         priceIdr,
+        wholesaleTiers,
         weightGrams,
         packagingWeightGrams: product.packagingWeightGrams,
         requiresColdPackaging: product.requiresColdPackaging,
@@ -101,6 +104,7 @@ export async function POST(request: NextRequest) {
     validated.push({
       cartKey: reqItem.cartKey,
       priceIdr,
+      wholesaleTiers,
       stock,
       weightGrams,
       packagingWeightGrams: product.packagingWeightGrams,

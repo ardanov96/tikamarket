@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
+  CalendarDays,
   Loader2,
   MessageCircle,
   ShieldCheck,
   Snowflake,
+  Tag,
   Truck,
+  X,
 } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { summarizePerishableCart } from "@/lib/cart-utils";
@@ -18,7 +21,13 @@ import {
   buildManualOrderWhatsAppMessage,
   buildWhatsAppUrl,
 } from "@/lib/contact";
+import {
+  getAvailableDeliveryDates,
+  type DeliveryDateOption,
+} from "@/lib/delivery-schedule";
 import { COLD_PACKAGING_FEE_IDR } from "@/lib/pricing";
+import { trackBeginCheckout } from "@/lib/analytics/pixel";
+import { resolveTieredUnitPrice } from "@/lib/wholesale";
 import type { ShippingRateOption, ShippingSegment } from "@/lib/shipping/base";
 import { formatRupiah, formatWeight } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -39,32 +48,77 @@ const BaliMapPicker = dynamic(
   },
 );
 
-export function CheckoutClient() {
+export interface CheckoutPrefill {
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  address?: string;
+  district?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+  lat?: number;
+  lng?: number;
+}
+
+export interface SavedAddressOption {
+  id: string;
+  label: string;
+  recipientName: string;
+  recipientPhone: string;
+  address: string;
+  district: string;
+  city: string;
+  province: string;
+  postalCode: string;
+  lat?: number;
+  lng?: number;
+}
+
+export function CheckoutClient({
+  prefill,
+  savedAddresses = [],
+  initialDeliveryOptions,
+}: {
+  prefill?: CheckoutPrefill | null;
+  savedAddresses?: SavedAddressOption[];
+  initialDeliveryOptions?: DeliveryDateOption[];
+} = {}) {
   const router = useRouter();
   const { items, clearCart } = useCartStore();
   const [mounted, setMounted] = useState(false);
   const summary = summarizePerishableCart(items);
+  const deliveryOptions =
+    initialDeliveryOptions && initialDeliveryOptions.length > 0
+      ? initialDeliveryOptions
+      : getAvailableDeliveryDates();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   const [segment, setSegment] = useState<ShippingSegment>("domestic_perishable");
+  const [scheduledDeliveryDate, setScheduledDeliveryDate] = useState<string>(
+    () => deliveryOptions[0]?.date ?? "",
+  );
 
   useEffect(() => {
     if (mounted && !summary.supportsDomesticPaxel) {
       setSegment("local_instant");
     }
   }, [mounted, summary.supportsDomesticPaxel]);
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [address, setAddress] = useState("");
-  const [district, setDistrict] = useState("");
-  const [city, setCity] = useState("Denpasar");
-  const [province, setProvince] = useState("Bali");
-  const [postalCode, setPostalCode] = useState("80234");
-  const [coords, setCoords] = useState({ lat: -8.6705, lng: 115.2126 });
+  const [customerName, setCustomerName] = useState(prefill?.customerName ?? "");
+  const [customerPhone, setCustomerPhone] = useState(prefill?.customerPhone ?? "");
+  const [customerEmail, setCustomerEmail] = useState(prefill?.customerEmail ?? "");
+  const [address, setAddress] = useState(prefill?.address ?? "");
+  const [district, setDistrict] = useState(prefill?.district ?? "");
+  const [city, setCity] = useState(prefill?.city || "Denpasar");
+  const [province, setProvince] = useState(prefill?.province || "Bali");
+  const [postalCode, setPostalCode] = useState(prefill?.postalCode || "80234");
+  const [coords, setCoords] = useState({
+    lat: prefill?.lat ?? -8.6705,
+    lng: prefill?.lng ?? 115.2126,
+  });
   const [notes, setNotes] = useState("");
 
   const [rates, setRates] = useState<ShippingRateOption[]>([]);
@@ -76,6 +130,15 @@ export function CheckoutClient() {
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const [voucherInput, setVoucherInput] = useState("");
+  const [appliedVoucher, setAppliedVoucher] = useState<{
+    code: string;
+    description: string;
+    discountIdr: number;
+  } | null>(null);
+  const [voucherLoading, setVoucherLoading] = useState(false);
+  const [voucherError, setVoucherError] = useState<string | null>(null);
 
   const fetchRates = useCallback(async () => {
     if (items.length === 0) return;
@@ -170,7 +233,51 @@ export function CheckoutClient() {
     ) ?? null;
   const packagingFeeIdr = summary.hasColdItems ? COLD_PACKAGING_FEE_IDR : 0;
   const shippingCostIdr = selectedRate?.priceIdr ?? 0;
-  const grandTotalIdr = summary.subtotalIdr + packagingFeeIdr + shippingCostIdr;
+  const discountIdr = appliedVoucher?.discountIdr ?? 0;
+  const grandTotalIdr = Math.max(
+    0,
+    summary.subtotalIdr + packagingFeeIdr + shippingCostIdr - discountIdr,
+  );
+
+  async function handleApplyVoucher(codeOverride?: string) {
+    const code = (codeOverride ?? voucherInput).trim().toUpperCase();
+    if (!code) return;
+    setVoucherLoading(true);
+    setVoucherError(null);
+    try {
+      const res = await fetch("/api/vouchers/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          subtotalIdr: summary.subtotalIdr,
+          shippingCostIdr,
+        }),
+      });
+      const data = (await res.json()) as {
+        valid?: boolean;
+        code?: string;
+        description?: string;
+        discountIdr?: number;
+        error?: string;
+      };
+      if (!res.ok || !data.valid || !data.code) {
+        setAppliedVoucher(null);
+        setVoucherError(data.error ?? "Voucher tidak valid.");
+        return;
+      }
+      setAppliedVoucher({
+        code: data.code,
+        description: data.description ?? "Diskon Promo",
+        discountIdr: data.discountIdr ?? 0,
+      });
+      setVoucherInput(data.code);
+    } catch {
+      setVoucherError("Gagal memeriksa kode voucher.");
+    } finally {
+      setVoucherLoading(false);
+    }
+  }
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
@@ -181,6 +288,7 @@ export function CheckoutClient() {
 
     setSubmitting(true);
     setSubmitError(null);
+    trackBeginCheckout({ valueIdr: grandTotalIdr, itemCount: summary.totalItems });
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -199,6 +307,8 @@ export function CheckoutClient() {
           lng: segment === "local_instant" ? coords.lng : undefined,
           courierCode: selectedRate.courierCode,
           courierService: selectedRate.courierService,
+          scheduledDeliveryDate: scheduledDeliveryDate || undefined,
+          voucherCode: appliedVoucher?.code || undefined,
           notes,
           items: items.map((i) => ({
             productId: i.productId,
@@ -292,13 +402,75 @@ export function CheckoutClient() {
               {cutoffNotice}
             </p>
           )}
+
+          {/* Pilih Tanggal Kirim */}
+          <div className="space-y-2 pt-2 border-t border-[#e6efe7]">
+            <FieldLabel className="mb-1 flex items-center gap-1.5">
+              <CalendarDays className="w-3.5 h-3.5 text-[#286044]" />
+              Pilih Jadwal Tanggal Kirim (Senin–Sabtu)
+            </FieldLabel>
+            <div className="flex flex-wrap gap-2">
+              {deliveryOptions.map((opt) => {
+                const selected = scheduledDeliveryDate === opt.date;
+                return (
+                  <button
+                    key={opt.date}
+                    type="button"
+                    onClick={() => setScheduledDeliveryDate(opt.date)}
+                    className={`rounded-xl border px-3 py-2 text-xs font-medium transition cursor-pointer ${
+                      selected
+                        ? "border-[#163d28] bg-[#163d28] text-white"
+                        : "border-[#c5d9c9] bg-[#f4f8f4] text-[#163d28] hover:border-[#286044]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
         {/* Data Penerima & Alamat */}
         <section className="rounded-2xl border border-[#cfe0d2] bg-white p-4 sm:p-6 space-y-4">
-          <h2 className="text-base font-bold text-[#163d28]">
-            Alamat Penerima
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[#163d28]">
+              Alamat Penerima
+            </h2>
+            {savedAddresses.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {savedAddresses.map((addr) => (
+                  <button
+                    key={addr.id}
+                    type="button"
+                    onClick={() => {
+                      setCustomerName(addr.recipientName);
+                      setCustomerPhone(addr.recipientPhone);
+                      setAddress(addr.address);
+                      setDistrict(addr.district);
+                      setCity(addr.city);
+                      setProvince(addr.province);
+                      setPostalCode(addr.postalCode);
+                      if (addr.lat && addr.lng) {
+                        setCoords({ lat: addr.lat, lng: addr.lng });
+                      }
+                      if (
+                        addr.province.toLowerCase() !== "bali" &&
+                        summary.supportsDomesticPaxel
+                      ) {
+                        setSegment("domestic_perishable");
+                      } else if (addr.province.toLowerCase() === "bali") {
+                        setSegment("local_instant");
+                      }
+                    }}
+                    className="rounded-full border border-[#bfd4c3] bg-[#f4f8f4] px-2.5 py-1 text-[11px] font-semibold text-[#163d28] hover:bg-[#e2efe4] cursor-pointer"
+                  >
+                    Pakai: {addr.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
@@ -488,24 +660,86 @@ export function CheckoutClient() {
         </h2>
 
         <ul className="space-y-3 border-b border-[#dfece1] pb-4">
-          {items.map((item) => (
-            <li
-              key={item.cartKey}
-              className="flex items-start justify-between gap-3 text-xs"
-            >
-              <div>
-                <p className="font-semibold text-[#163d28]">{item.name}</p>
-                <p className="text-[#4b6b56]">
-                  {item.variantName ? `${item.variantName} · ` : ""}
-                  {item.quantity}x ({formatWeight(item.weightGrams * item.quantity)})
+          {items.map((item) => {
+            const tiered = resolveTieredUnitPrice(
+              item.priceIdr,
+              item.quantity,
+              item.wholesaleTiers,
+            );
+            return (
+              <li
+                key={item.cartKey}
+                className="flex items-start justify-between gap-3 text-xs"
+              >
+                <div>
+                  <p className="font-semibold text-[#163d28]">{item.name}</p>
+                  <p className="text-[#4b6b56]">
+                    {item.variantName ? `${item.variantName} · ` : ""}
+                    {item.quantity}x ({formatWeight(item.weightGrams * item.quantity)})
+                    {tiered.appliedTier && (
+                      <span className="ml-1.5 font-semibold text-emerald-700">
+                        · Grosir −{tiered.appliedTier.discountPercent}%
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <span className="font-semibold text-[#163d28]">
+                  {formatRupiah(tiered.unitPriceIdr * item.quantity)}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Kode Voucher */}
+        <div className="space-y-2 border-b border-[#dfece1] pb-4">
+          <FieldLabel className="mb-1 flex items-center gap-1.5">
+            <Tag className="w-3.5 h-3.5 text-[#286044]" />
+            Punya Kode Voucher?
+          </FieldLabel>
+          {appliedVoucher ? (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+              <div className="min-w-0">
+                <strong className="font-mono">{appliedVoucher.code}</strong>
+                <p className="text-[11px] text-emerald-800 truncate">
+                  {appliedVoucher.description} (−{formatRupiah(appliedVoucher.discountIdr)})
                 </p>
               </div>
-              <span className="font-semibold text-[#163d28]">
-                {formatRupiah(item.priceIdr * item.quantity)}
-              </span>
-            </li>
-          ))}
-        </ul>
+              <button
+                type="button"
+                onClick={() => {
+                  setAppliedVoucher(null);
+                  setVoucherError(null);
+                }}
+                aria-label="Hapus voucher"
+                className="rounded p-1 hover:bg-emerald-100 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <Input
+                value={voucherInput}
+                onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
+                placeholder="Contoh: PUPUANSEGAR"
+                className="uppercase font-mono"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={voucherLoading || !voucherInput.trim()}
+                onClick={() => handleApplyVoucher()}
+                className="shrink-0"
+              >
+                {voucherLoading ? "..." : "Pakai"}
+              </Button>
+            </div>
+          )}
+          {voucherError && (
+            <p className="text-[11px] text-red-600">{voucherError}</p>
+          )}
+        </div>
 
         <div className="space-y-2 text-xs">
           <div className="flex justify-between text-[#3f5f4b]">
@@ -528,6 +762,12 @@ export function CheckoutClient() {
               {selectedRate ? formatRupiah(shippingCostIdr) : "Pilih kurir"}
             </span>
           </div>
+          {discountIdr > 0 && appliedVoucher && (
+            <div className="flex justify-between text-emerald-700 font-medium">
+              <span>Diskon Voucher ({appliedVoucher.code})</span>
+              <span>−{formatRupiah(discountIdr)}</span>
+            </div>
+          )}
           <div className="flex justify-between pt-3 border-t border-[#dfece1] text-lg font-bold text-[#163d28]">
             <span>Total Bayar</span>
             <span>{formatRupiah(grandTotalIdr)}</span>
