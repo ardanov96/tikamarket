@@ -10,7 +10,12 @@ import { ProductCard } from "@/components/catalog/product-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { OrganicFadeIn } from "@/components/ui/motion-primitives";
 import { getHomeCmsData, listPublicProducts } from "@/lib/catalog";
-import { buildStoreJsonLd } from "@/lib/seo";
+import { HOME_FAQS } from "@/lib/faq";
+import {
+  buildFaqJsonLd,
+  buildStoreJsonLd,
+  buildWebSiteJsonLd,
+} from "@/lib/seo";
 import { getStoreSettings } from "@/lib/settings";
 import { formatDateId } from "@/lib/utils";
 
@@ -70,6 +75,8 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen flex flex-col">
       <JsonLd data={buildStoreJsonLd()} />
+      <JsonLd data={buildWebSiteJsonLd()} />
+      <JsonLd data={buildFaqJsonLd(HOME_FAQS)} />
       {storeSettings.announcementText && (
         <div className="bg-[#163d28] px-4 py-2 text-center text-xs font-medium text-[#e5f1e7]">
           {storeSettings.announcementText}
@@ -206,6 +213,38 @@ export default async function HomePage() {
             </section>
           </OrganicFadeIn>
         )}
+
+        {/* FAQ Pengiriman & Kesegaran (SEO FAQPage + Jawaban Cepat Pembeli) */}
+        <OrganicFadeIn>
+          <section className="mx-auto max-w-6xl px-4 py-12 space-y-6">
+            <div className="max-w-2xl space-y-1">
+              <h2 className="text-2xl font-bold tracking-tight text-[#163d28]">
+                Pertanyaan Umum Pengiriman &amp; Kesegaran
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4b6b56]">
+                Informasi singkat mengenai kirim luar kota Paxel, kemasan dingin, dan garansi kesegaran 6 jam.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              {HOME_FAQS.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="group rounded-2xl border border-[#cfe0d2] bg-white p-5 space-y-2 open:border-[#286044]"
+                >
+                  <summary className="cursor-pointer list-none font-semibold text-sm text-[#163d28] flex items-start justify-between gap-3">
+                    <span>{faq.question}</span>
+                    <span className="shrink-0 text-[#c86d2d] font-bold group-open:rotate-45 transition-transform">
+                      +
+                    </span>
+                  </summary>
+                  <p className="pt-2 text-xs text-[#3f5f4b] leading-relaxed border-t border-[#e6efe7]">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </OrganicFadeIn>
       </main>
 
       <StoreFooter />

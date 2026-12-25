@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { StoreNavbar } from "@/components/layout/store-navbar";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { CatalogClient } from "@/components/catalog/catalog-client";
+import { JsonLd } from "@/components/seo/json-ld";
 import { listPublicProducts } from "@/lib/catalog";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +21,25 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ProdukCatalogPage() {
-  const { items } = await listPublicProducts();
+export default async function ProdukCatalogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; category?: string }>;
+}) {
+  const [{ items }, { q, category }] = await Promise.all([
+    listPublicProducts(),
+    searchParams,
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col">
+      <JsonLd data={buildItemListJsonLd(items)} />
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Beranda", path: "/" },
+          { name: "Katalog Panen", path: "/produk" },
+        ])}
+      />
       <StoreNavbar />
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-10 space-y-6">
         <div className="space-y-1.5">
@@ -35,7 +51,11 @@ export default async function ProdukCatalogPage() {
           </p>
         </div>
 
-        <CatalogClient items={items} />
+        <CatalogClient
+          items={items}
+          initialQuery={q ?? ""}
+          initialCategory={category || "all"}
+        />
       </main>
       <StoreFooter />
     </div>

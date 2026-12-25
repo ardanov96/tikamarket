@@ -8,9 +8,17 @@ import { ProductCard } from "@/components/catalog/product-card";
 import { Input, SelectInput } from "@/components/ui/form-controls";
 import { cn } from "@/lib/utils";
 
-export function CatalogClient({ items }: { items: PublicProductItem[] }) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
+export function CatalogClient({
+  items,
+  initialQuery = "",
+  initialCategory = "all",
+}: {
+  items: PublicProductItem[];
+  initialQuery?: string;
+  initialCategory?: string;
+}) {
+  const [query, setQuery] = useState(initialQuery);
+  const [category, setCategory] = useState(initialCategory);
   const [storage, setStorage] = useState("all");
   const [sort, setSort] = useState<"latest" | "price_asc" | "price_desc">("latest");
 

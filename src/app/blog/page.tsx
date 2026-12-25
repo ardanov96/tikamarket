@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StoreNavbar } from "@/components/layout/store-navbar";
 import { StoreFooter } from "@/components/layout/store-footer";
+import { JsonLd } from "@/components/seo/json-ld";
 import { listPublishedArticles } from "@/lib/catalog";
+import { buildBlogJsonLd, buildBreadcrumbJsonLd } from "@/lib/seo";
 import { formatDateId } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -25,13 +27,28 @@ export default async function BlogIndexPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <JsonLd data={buildBlogJsonLd(articles)} />
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Beranda", path: "/" },
+          { name: "Blog", path: "/blog" },
+        ])}
+      />
       <StoreNavbar />
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-10 space-y-6">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl md:text-3xl font-bold text-[#163d28]">Blog</h1>
-          <p className="text-sm text-[#3f5f4b]">
-            Tips penyimpanan produk segar, jadwal panen Pupuan, dan panduan pengiriman.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl md:text-3xl font-bold text-[#163d28]">Blog</h1>
+            <p className="text-sm text-[#3f5f4b]">
+              Tips penyimpanan produk segar, jadwal panen Pupuan, dan panduan pengiriman.
+            </p>
+          </div>
+          <a
+            href="/feed.xml"
+            className="text-xs font-semibold text-[#286044] hover:text-[#c86d2d] underline"
+          >
+            RSS Feed
+          </a>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">

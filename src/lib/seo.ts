@@ -1,5 +1,6 @@
 import type { PublicProductItem } from "@/lib/catalog";
 import type { CmsArticle, ProductReview } from "@/db/schema";
+import type { FaqEntry } from "@/lib/faq";
 
 export function getSiteUrl(): string {
   return (process.env.NEXT_PUBLIC_APP_URL || "https://tikafarms.id").replace(
@@ -28,6 +29,8 @@ export function buildStoreJsonLd() {
       "Toko hasil perkebunan segar dataran tinggi Pupuan, Tabanan, Bali. Buah segar, sayur organik, rempah, kakao, dan kopi robusta dengan pengiriman Instant Bali dan Paxel berpendingin nasional.",
     telephone: "+62-856-4545-4897",
     priceRange: "Rp24.000 - Rp104.000",
+    areaServed: "ID",
+    inLanguage: "id-ID",
     address: {
       "@type": "PostalAddress",
       addressLocality: "Pupuan",
@@ -152,14 +155,89 @@ export function buildProductJsonLd(
   };
 }
 
+export function buildWebSiteJsonLd() {
+  const base = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Tika Farms",
+    url: base,
+    inLanguage: "id-ID",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${base}/produk?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+export function buildFaqJsonLd(faqs: FaqEntry[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+export function buildItemListJsonLd(items: PublicProductItem[]) {
+  const base = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Katalog Panen Pupuan — Tika Farms",
+    url: `${base}/produk`,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((item, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        url: toAbsoluteUrl(`/produk/${item.product.slug}`),
+        name: item.product.name,
+      })),
+    },
+  };
+}
+
+export function buildBlogJsonLd(articles: CmsArticle[]) {
+  const base = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Blog Perkebunan Pupuan — Tika Farms",
+    url: `${base}/blog`,
+    inLanguage: "id-ID",
+    blogPost: articles.slice(0, 12).map((art) => ({
+      "@type": "BlogPosting",
+      headline: art.title,
+      url: toAbsoluteUrl(`/blog/${art.slug}`),
+      datePublished: (art.publishedAt ?? art.createdAt).toISOString(),
+    })),
+  };
+}
+
 export function buildArticleJsonLd(article: CmsArticle) {
   const url = toAbsoluteUrl(`/blog/${article.slug}`);
+  const wordCount = article.content.trim().split(/\s+/).filter(Boolean).length;
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: article.title,
     description: article.excerpt ?? article.content.slice(0, 155),
     url,
+    inLanguage: "id-ID",
+    articleSection: "Perkebunan Pupuan & Panduan Kesegaran",
+    wordCount,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,

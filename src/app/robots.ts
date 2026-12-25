@@ -1,18 +1,27 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || "https://tikafarms.id"
-  ).replace(/\/$/, "");
+  const baseUrl = getSiteUrl();
 
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/produk", "/blog", "/info/"],
-        disallow: ["/admin", "/api/", "/checkout", "/login", "/register"],
+        allow: ["/", "/produk", "/blog", "/info/", "/images/", "/videos/", "/feed.xml"],
+        disallow: [
+          "/admin",
+          "/api/",
+          "/checkout",
+          "/akun",
+          "/invoice/",
+          "/lacak",
+          "/login",
+          "/register",
+        ],
       },
     ],
+    host: baseUrl,
     sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

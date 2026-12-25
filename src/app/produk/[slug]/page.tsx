@@ -5,10 +5,12 @@ import { ArrowLeft } from "lucide-react";
 import { StoreNavbar } from "@/components/layout/store-navbar";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { ProductDetailClient } from "@/components/catalog/product-detail-client";
+import { ProductCard } from "@/components/catalog/product-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   getPublicProductBySlug,
   listProductReviews,
+  listPublicProducts,
 } from "@/lib/catalog";
 import {
   buildBreadcrumbJsonLd,
@@ -68,7 +70,19 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  const reviews = await listProductReviews(item.product.id, item.product.slug);
+  const [reviews, { items: allProducts }] = await Promise.all([
+    listProductReviews(item.product.id, item.product.slug),
+    listPublicProducts(),
+  ]);
+
+  const relatedProducts = allProducts
+    .filter((p) => p.product.id !== item.product.id)
+    .sort((a, b) => {
+      const aSame = a.product.category === item.product.category ? 0 : 1;
+      const bSame = b.product.category === item.product.category ? 0 : 1;
+      return aSame - bSame;
+    })
+    .slice(0, 4);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -90,6 +104,27 @@ export default async function ProductDetailPage({
           Kembali ke Katalog Panen
         </Link>
         <ProductDetailClient item={item} reviews={reviews} />
+
+        {relatedProducts.length > 0 && (
+          <section className="pt-6 border-t border-[#cfe0d2] space-y-4">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="text-lg sm:text-xl font-bold text-[#163d28]">
+                Hasil Kebun Lainnya dari Pupuan
+              </h2>
+              <Link
+                href="/produk"
+                className="text-xs font-semibold text-[#c86d2d] hover:underline shrink-0"
+              >
+                Semua Produk &rarr;
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+              {relatedProducts.map((rel) => (
+                <ProductCard key={rel.product.id} item={rel} />
+              ))}
+            </div>
+          </section>
+        )}
       </main>
       <StoreFooter />
     </div>

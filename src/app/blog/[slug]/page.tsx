@@ -6,7 +6,10 @@ import { StoreNavbar } from "@/components/layout/store-navbar";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { RichEditorialContent } from "@/components/content/rich-text";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getPublicArticleBySlug } from "@/lib/catalog";
+import {
+  getPublicArticleBySlug,
+  listPublishedArticles,
+} from "@/lib/catalog";
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
@@ -78,11 +81,18 @@ export default async function BlogDetailPage({
   if (DUPLICATE_SLUG_REDIRECTS[slug]) {
     permanentRedirect(DUPLICATE_SLUG_REDIRECTS[slug]);
   }
-  const article = await getPublicArticleBySlug(slug);
+  const [article, allArticles] = await Promise.all([
+    getPublicArticleBySlug(slug),
+    listPublishedArticles(),
+  ]);
 
   if (!article) {
     notFound();
   }
+
+  const relatedArticles = allArticles
+    .filter((a) => a.slug !== article.slug)
+    .slice(0, 3);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -145,6 +155,48 @@ export default async function BlogDetailPage({
             </div>
           </div>
         </article>
+
+        {relatedArticles.length > 0 && (
+          <section className="pt-4 space-y-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="text-lg font-bold text-[#163d28]">
+                Artikel Kebun Pupuan Lainnya
+              </h2>
+              <Link
+                href="/blog"
+                className="text-xs font-semibold text-[#c86d2d] hover:underline"
+              >
+                Semua Blog &rarr;
+              </Link>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-4">
+              {relatedArticles.map((rel) => (
+                <Link
+                  key={rel.id}
+                  href={`/blog/${rel.slug}`}
+                  className="rounded-xl border border-[#cfe0d2] bg-white overflow-hidden hover:border-[#286044] transition flex flex-col"
+                >
+                  {rel.coverImageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={rel.coverImageUrl}
+                      alt={rel.title}
+                      className="h-32 w-full object-cover bg-[#e2efe4]"
+                    />
+                  )}
+                  <div className="p-3.5 space-y-1">
+                    <span className="text-[10px] text-[#4b6b56]">
+                      {formatDateId(rel.publishedAt ?? rel.createdAt)}
+                    </span>
+                    <h3 className="font-semibold text-xs text-[#163d28] line-clamp-2">
+                      {rel.title}
+                    </h3>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
       <StoreFooter />
     </div>
