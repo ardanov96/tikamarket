@@ -10,7 +10,7 @@ export async function notifyOwnerAlert(input: {
   linkPath?: string;
 }): Promise<{ telegramSent: boolean; emailSent: boolean }> {
   const baseUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || "https://tikafresh.id"
+    process.env.NEXT_PUBLIC_APP_URL || "https://tikafarms.id"
   ).replace(/\/$/, "");
   const fullLink = input.linkPath ? `${baseUrl}${input.linkPath}` : null;
   const messageText = [
@@ -50,7 +50,7 @@ export async function notifyOwnerAlert(input: {
   if (ownerEmail) {
     const emailRes = await sendTransactionalEmail({
       to: ownerEmail,
-      subject: `[Alert Tika Fresh] ${input.title}`,
+      subject: `[Alert Tika Farms] ${input.title}`,
       text: messageText.replace(/\*/g, ""),
       html: `
         <div style="font-family: sans-serif; color: #163d28; max-width: 520px; padding: 16px; border: 1px solid #cfe0d2; border-radius: 10px;">

@@ -10,7 +10,7 @@ export interface SendEmailInput {
 }
 
 function getAppUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || "https://tikafresh.id").replace(
+  return (process.env.NEXT_PUBLIC_APP_URL || "https://tikafarms.id").replace(
     /\/$/,
     "",
   );
@@ -29,7 +29,7 @@ export async function sendTransactionalEmail(
   }
 
   const from =
-    process.env.SMTP_FROM?.trim() || "Tika Fresh <halo@tikafresh.id>";
+    process.env.SMTP_FROM?.trim() || "Tika Farms <halo@tikafarms.id>";
   const resendKey = process.env.RESEND_API_KEY?.trim();
 
   if (resendKey) {
@@ -114,7 +114,7 @@ export async function sendCustomerOrderEmail(input: {
   const statusLabel = ORDER_STATUS_LABELS[input.status] ?? input.status;
   const trackUrl = `${getAppUrl()}/lacak?orderNumber=${encodeURIComponent(input.orderNumber)}`;
 
-  const subject = `[Tika Fresh] ${input.eventTitle} — #${input.orderNumber}`;
+  const subject = `[Tika Farms] ${input.eventTitle} — #${input.orderNumber}`;
   const text = [
     `Halo ${input.customerName},`,
     "",
@@ -132,7 +132,7 @@ export async function sendCustomerOrderEmail(input: {
     `Lacak status pengiriman di: ${trackUrl}`,
     "",
     "Garansi Kesegaran 6 Jam: jika buah/produk dingin tiba rusak, ajukan klaim langsung melalui halaman Lacak Pesanan.",
-    "— Tim Tika Fresh Pupuan, Bali",
+    "— Tim Tika Farms Pupuan, Bali",
   ]
     .filter(Boolean)
     .join("\n");
@@ -171,7 +171,7 @@ export async function sendCustomerClaimEmail(input: {
   const statusLabel = CLAIM_STATUS_LABELS[input.status] ?? input.status;
   const trackUrl = `${getAppUrl()}/lacak?orderNumber=${encodeURIComponent(input.orderNumber)}`;
 
-  const subject = `[Tika Fresh] Update Klaim Garansi #${input.orderNumber}`;
+  const subject = `[Tika Farms] Update Klaim Garansi #${input.orderNumber}`;
   const text = [
     `Halo ${input.customerName},`,
     "",

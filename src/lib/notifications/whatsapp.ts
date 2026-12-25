@@ -25,7 +25,7 @@ export async function sendWhatsAppOrderUpdate(input: {
 
   const textBody = [
     `Halo ${input.customerName},`,
-    `Pesanan Tika Fresh #${input.orderNumber} kini berstatus: *${input.statusLabel}*.`,
+    `Pesanan Tika Farms #${input.orderNumber} kini berstatus: *${input.statusLabel}*.`,
     input.trackingNumber ? `Nomor Resi: ${input.trackingNumber}` : null,
     `Terima kasih telah berbelanja hasil perkebunan segar Pupuan, Bali.`,
   ]

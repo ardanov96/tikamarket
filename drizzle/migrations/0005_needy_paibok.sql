@@ -1,0 +1,1 @@
+ALTER TABLE `cms_articles` MODIFY COLUMN `author_name` varchar(120) NOT NULL DEFAULT 'Tim Tika Farms';

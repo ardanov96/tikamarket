@@ -37,7 +37,7 @@ export class BiteshipProvider implements ShippingProvider {
       couriers,
       items: [
         {
-          name: "Produk Segar Tika Fresh",
+          name: "Produk Segar Tika Farms",
           description: "Hasil perkebunan Pupuan Bali (Perishable)",
           value: input.items.reduce(
             (sum, i) => sum + i.priceIdr * i.quantity,
@@ -130,7 +130,7 @@ export class BiteshipProvider implements ShippingProvider {
     }
 
     const payload: Record<string, unknown> = {
-      origin_contact_name: process.env.STORE_ORIGIN_NAME ?? "Tika Fresh Pupuan",
+      origin_contact_name: process.env.STORE_ORIGIN_NAME ?? "Tika Farms Pupuan",
       origin_contact_phone: process.env.STORE_ORIGIN_PHONE ?? "085645454897",
       origin_address:
         process.env.STORE_ORIGIN_ADDRESS ??

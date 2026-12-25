@@ -33,7 +33,7 @@ export async function generateMetadata({
     alternates: { canonical: `/info/${page.slug}` },
     openGraph: {
       type: "website",
-      title: `${page.title} | Tika Fresh`,
+      title: `${page.title} | Tika Farms`,
       description,
       url: `/info/${page.slug}`,
     },

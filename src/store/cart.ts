@@ -129,7 +129,7 @@ export const useCartStore = create<CartStore>()(
       clearCart: () => set({ items: [] }),
     }),
     {
-      name: "tika-fresh-cart-v1",
+      name: "tika-farms-cart-v1",
       partialize: (state) => ({ items: state.items }),
     },
   ),

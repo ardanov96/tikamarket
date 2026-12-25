@@ -110,7 +110,7 @@ test("PaxelMarketAdapter menghitung kuota stok dikurangi safety buffer", async (
   const adapter = new PaxelMarketAdapter();
   const res = await adapter.updateStock(
     {
-      credentials: { merchantName: "Tika Fresh" },
+      credentials: { merchantName: "Tika Farms" },
       config: { safetyBuffer: 3 },
     },
     { externalProductId: "PUP-MANGGIS-1KG", masterStock: 10 },

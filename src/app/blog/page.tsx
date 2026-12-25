@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "Panduan praktis memilih, mematangkan, dan menyimpan buah tropis Pupuan, kopi robusta Bali, rempah organik, serta tips pengiriman Paxel berpendingin.",
   alternates: { canonical: "/blog" },
   openGraph: {
-    title: "Blog Tika Fresh — Catatan Panen & Tips Buah Segar Bali",
+    title: "Blog Tika Farms — Catatan Panen & Tips Buah Segar Bali",
     description:
       "Artikel edukasi seputar panen dataran tinggi Pupuan, penyimpanan segar, dan cold-chain ke seluruh Indonesia.",
     url: "/blog",

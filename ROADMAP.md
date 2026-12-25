@@ -1,4 +1,4 @@
-# Roadmap Pengembangan E-Commerce `tika-fresh`
+# Roadmap Pengembangan E-Commerce `tika-farms`
 
 Platform e-commerce hasil perkebunan **Pupuan, Bali** (*perishable / produk segar & olahan*) dengan arsitektur **Modular Monolith** (Storefront + CMS + OMS dalam satu aplikasi Next.js), siap di-deploy ke **Hostinger Web Hosting (Node.js App + MySQL)** sebagai subdomain dari website utama.
 
@@ -52,7 +52,7 @@ Platform e-commerce hasil perkebunan **Pupuan, Bali** (*perishable / produk sega
   - Manajemen **Batch Panen (`inventory_batches`)**: input stok per tanggal panen & tanggal kedaluwarsa, dengan pengurangan otomatis **FEFO** (*First Expired, First Out*).
 
 ### Fase 2 — Storefront Publik & Keranjang Cerdas *Perishable* *(Selesai)*
-- [x] **Storefront Tika Fresh:** Landing page (Hero dari CMS, produk panen segar unggulan, cerita petani Pupuan, jaminan kirim dingin).
+- [x] **Storefront Tika Farms:** Landing page (Hero dari CMS, produk panen segar unggulan, cerita petani Pupuan, jaminan kirim dingin).
 - [x] **Katalog & Detail Produk (`/produk`, `/produk/[slug]`):** Filter kategori/jenis simpan, info umur simpan & estimasi panen, pemilih varian dinamis.
 - [x] **Cart Drawer & Validasi (`/api/cart/validate`):** Hitung total berat produk + tambahan berat kemasan dingin (*thermal box / ice gel*) otomatis bila ada item *chiller/frozen*.
 

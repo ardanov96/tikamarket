@@ -10,7 +10,7 @@ export function StoreFooter() {
           <div className="space-y-2.5">
             <div className="flex items-center gap-2.5 font-bold text-base text-white">
               <BrandLogo className="h-7 w-7" />
-              <span>Tika Fresh</span>
+              <span>Tika Farms</span>
             </div>
             <p className="leading-relaxed text-[#c6dacb]">
               Kec. Pupuan, Kab. Tabanan, Bali
@@ -60,7 +60,7 @@ export function StoreFooter() {
         </div>
 
         <div className="border-t border-white/10 px-4 pt-4 pb-20 sm:pb-4 text-center text-[11px] text-[#a8c4af]">
-          &copy; {new Date().getFullYear()} Tika Fresh · Pupuan, Bali
+          &copy; {new Date().getFullYear()} Tika Farms · Pupuan, Bali
         </div>
       </footer>
       <WhatsAppStickyChat />

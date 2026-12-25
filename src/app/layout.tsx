@@ -9,8 +9,8 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Tika Fresh — Hasil Perkebunan Segar Pupuan, Bali",
-    template: "%s | Tika Fresh Pupuan Bali",
+    default: "Tika Farms — Hasil Perkebunan Segar Pupuan, Bali",
+    template: "%s | Tika Farms Pupuan Bali",
   },
   description:
     "Belanja buah segar, durian Kane, manggis organik, sayur dataran tinggi, rempah, kakao, dan kopi robusta langsung dari petani Pupuan, Bali. Kirim Instant Bali dan Paxel berpendingin ke seluruh Indonesia.",
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "id_ID",
     url: siteUrl,
-    siteName: "Tika Fresh",
-    title: "Tika Fresh — Hasil Perkebunan Segar Pupuan, Bali",
+    siteName: "Tika Farms",
+    title: "Tika Farms — Hasil Perkebunan Segar Pupuan, Bali",
     description:
       "Buah, sayur organik, rempah, dan kopi pilihan langsung dari petani mitra Pupuan, Tabanan, Bali. Kirim Instant Bali dan Paxel Cold-Chain nasional.",
     images: [
@@ -38,13 +38,13 @@ export const metadata: Metadata = {
         url: toAbsoluteUrl("/images/hero-pupuan.jpg"),
         width: 1200,
         height: 630,
-        alt: "Kebun dataran tinggi Pupuan, Tabanan, Bali — Tika Fresh",
+        alt: "Kebun dataran tinggi Pupuan, Tabanan, Bali — Tika Farms",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tika Fresh — Hasil Perkebunan Segar Pupuan, Bali",
+    title: "Tika Farms — Hasil Perkebunan Segar Pupuan, Bali",
     description:
       "Hasil kebun Pupuan dipetik segar sesuai pesanan. Kirim Instant Bali dan Paxel berpendingin nasional.",
     images: [toAbsoluteUrl("/images/hero-pupuan.jpg")],

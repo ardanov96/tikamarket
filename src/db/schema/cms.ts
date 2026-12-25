@@ -52,7 +52,7 @@ export const cmsArticles = mysqlTable(
     excerpt: text("excerpt"),
     content: text("content").notNull(),
     coverImageUrl: text("cover_image_url"),
-    authorName: varchar("author_name", { length: 120 }).notNull().default("Tim Tika Fresh"),
+    authorName: varchar("author_name", { length: 120 }).notNull().default("Tim Tika Farms"),
     isPublished: boolean("is_published").notNull().default(false),
     publishedAt: timestamp("published_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),

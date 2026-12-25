@@ -117,7 +117,7 @@ const articleSchema = z.object({
   excerpt: z.string().max(500).optional(),
   content: z.string().min(20, "Isi artikel minimal 20 karakter"),
   coverImageUrl: z.string().optional(),
-  authorName: z.string().max(120).default("Tim Tika Fresh"),
+  authorName: z.string().max(120).default("Tim Tika Farms"),
   isPublished: z.boolean().default(true),
 });
 

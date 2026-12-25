@@ -1,4 +1,4 @@
-# Tika Fresh — E-Commerce Perkebunan Segar Pupuan, Bali
+# Tika Farms — E-Commerce Perkebunan Segar Pupuan, Bali
 
 Platform e-commerce **Modular Monolith** (Storefront Publik + CMS Konten + Order & Inventory Management System) untuk hasil perkebunan segar (*perishable*) dari Pupuan, Tabanan, Bali. Dirancang untuk di-deploy ke **Hostinger (Node.js Web App + MySQL)** sebagai subdomain dari website utama.
 
@@ -57,7 +57,7 @@ Platform e-commerce **Modular Monolith** (Storefront Publik + CMS Konten + Order
 
 ### 1. Buat Database MySQL di hPanel Hostinger
 1. Masuk ke **hPanel Hostinger** → **Databases** → **Management**.
-2. Buat database MySQL baru (mis. `u123456_tikafresh`), user, dan password.
+2. Buat database MySQL baru (mis. `u123456_tikafarms`), user, dan password.
 3. Susun connection string:
    ```text
    mysql://<DB_USER>:<DB_PASSWORD>@localhost:3306/<DB_NAME>

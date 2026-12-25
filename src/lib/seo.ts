@@ -2,7 +2,7 @@ import type { PublicProductItem } from "@/lib/catalog";
 import type { CmsArticle, ProductReview } from "@/db/schema";
 
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || "https://tikafresh.id").replace(
+  return (process.env.NEXT_PUBLIC_APP_URL || "https://tikafarms.id").replace(
     /\/$/,
     "",
   );
@@ -20,7 +20,7 @@ export function buildStoreJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "GroceryStore",
-    name: "Tika Fresh",
+    name: "Tika Farms",
     url: base,
     logo: toAbsoluteUrl("/images/logo.jpeg"),
     image: toAbsoluteUrl("/images/hero-pupuan.jpg"),
@@ -115,7 +115,7 @@ export function buildProductJsonLd(
     category: product.category,
     brand: {
       "@type": "Brand",
-      name: "Tika Fresh Pupuan",
+      name: "Tika Farms Pupuan",
     },
     ...(avgRating !== null
       ? {
@@ -171,11 +171,11 @@ export function buildArticleJsonLd(article: CmsArticle) {
     dateModified: article.updatedAt.toISOString(),
     author: {
       "@type": "Organization",
-      name: article.authorName || "Tim Tika Fresh",
+      name: article.authorName || "Tim Tika Farms",
     },
     publisher: {
       "@type": "Organization",
-      name: "Tika Fresh",
+      name: "Tika Farms",
       logo: {
         "@type": "ImageObject",
         url: toAbsoluteUrl("/images/logo.jpeg"),

@@ -289,7 +289,7 @@ export async function addHarvestBatchAction(input: z.infer<typeof batchSchema>) 
 
   if (pendingAlerts.length > 0) {
     const baseUrl = (
-      process.env.NEXT_PUBLIC_APP_URL || "https://tikafresh.id"
+      process.env.NEXT_PUBLIC_APP_URL || "https://tikafarms.id"
     ).replace(/\/$/, "");
     const sampleSlug = pendingAlerts[0].productSlug;
     const sampleName = pendingAlerts[0].productName;
@@ -301,8 +301,8 @@ export async function addHarvestBatchAction(input: z.infer<typeof batchSchema>) 
     for (const target of emailTargets) {
       await sendTransactionalEmail({
         to: target.contact,
-        subject: `[Tika Fresh] ${target.productName} Sudah Panen Kembali!`,
-        text: `Halo, hasil kebun ${target.productName} sudah tersedia kembali di Tika Fresh Pupuan (${parsed.qtyInitial} unit baru). Pesan sebelum kehabisan: ${productUrl}`,
+        subject: `[Tika Farms] ${target.productName} Sudah Panen Kembali!`,
+        text: `Halo, hasil kebun ${target.productName} sudah tersedia kembali di Tika Farms Pupuan (${parsed.qtyInitial} unit baru). Pesan sebelum kehabisan: ${productUrl}`,
         html: `<div style="font-family:sans-serif;color:#163d28;padding:16px;border:1px solid #cfe0d2;border-radius:10px;max-width:520px;"><h3 style="margin:0 0 8px;">${target.productName} Sudah Panen Lagi!</h3><p style="font-size:13px;">Stok segar batch <strong>${parsed.batchCode.toUpperCase()}</strong> baru saja masuk dari Kebun Pupuan.</p><a href="${productUrl}" style="display:inline-block;background:#c86d2d;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;">Pesan Sekarang</a></div>`,
       }).catch(() => null);
     }

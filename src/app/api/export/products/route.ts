@@ -56,7 +56,7 @@ export async function GET() {
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="tika-fresh-products-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="tika-farms-products-${new Date().toISOString().slice(0, 10)}.csv"`,
     },
   });
 }

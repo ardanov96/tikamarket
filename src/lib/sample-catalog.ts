@@ -44,7 +44,7 @@ export const SAMPLE_PAGES: CmsPage[] = [
     metaDescription:
       "Mengenal sentra perkebunan dataran tinggi Pupuan di Tabanan, Bali: profil elevasi 500–900 mdpl, komoditas manggis, durian Kane, alpukat mentega, dan kopi robusta.",
     content:
-      "Kecamatan Pupuan di Kabupaten Tabanan, Bali berada pada ketinggian 500–900 mdpl dengan curah hujan seimbang, udara pegunungan sejuk, dan tanah andosol vulkanik subur.\n\nTika Fresh bermitra langsung dengan petani lokal Pupuan untuk memanen manggis organik, durian Kane kupas beku, alpukat mentega, salak gula pasir Bali, sayur dataran tinggi, kopi robusta, biji kakao fermentasi, dan rempah sesuai jadwal pesanan.",
+      "Kecamatan Pupuan di Kabupaten Tabanan, Bali berada pada ketinggian 500–900 mdpl dengan curah hujan seimbang, udara pegunungan sejuk, dan tanah andosol vulkanik subur.\n\nTika Farms bermitra langsung dengan petani lokal Pupuan untuk memanen manggis organik, durian Kane kupas beku, alpukat mentega, salak gula pasir Bali, sayur dataran tinggi, kopi robusta, biji kakao fermentasi, dan rempah sesuai jadwal pesanan.",
     isPublished: true,
     createdAt: now,
     updatedAt: now,
@@ -71,9 +71,9 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     excerpt:
       "Suhu selama perjalanan sangat memengaruhi tekstur dan kemanisan buah tropis Bali. Simak alur pra-pendinginan, thermal bag, dan Paxel berpendingin.",
     content:
-      "Banyak pembeli di luar Bali ragu memesan buah segar karena takut rusak atau terlanjur matang di perjalanan. Padahal, kunci kesegaran hasil kebun terletak pada pengendalian suhu sejak buah baru turun dari pohon hingga masuk ke tangan penerima.\n\n## Mengapa Suhu Panas Merusak Buah Tropis?\n\nSetelah dipetik, buah segar seperti manggis dan daging durian kupas tetap melakukan respirasi alami. Pada suhu ruang tropis di atas 30°C, laju respirasi meningkat cepat sehingga kulit mengeras, daging berair, dan rasa manis berubah asam.\n\n## 3 Tahap Pengemasan Dingin Tika Fresh\n\n- **Panen pagi sesuai batch:** Produk baru dipetik atau dikeluarkan dari chiller sesuai daftar pesanan harian sehingga tidak menumpuk di gudang.\n- **Pra-pendinginan (Pre-cooling):** Suhu buah diturunkan terlebih dahulu sebelum masuk ruang kemas agar tidak membawa panas kebun ke dalam paket.\n- **Thermal bag & ice gel:** Setiap item berstatus dingin atau beku dilapisi kantong insulasi serta ice gel yang disesuaikan dengan durasi estimasi Paxel Same-Day atau Next-Day.\n\n## Produk Apa Saja yang Memakai Kemasan Dingin?\n\nLayanan berpendingin diterapkan pada [Manggis Organik Pupuan Grade A](/produk/manggis-organik-pupuan-grade-a), [Durian Kane Pupuan Kupas Beku](/produk/durian-kane-pupuan-kupas-beku), dan [Paket Sayur Organik Pupuan](/produk/paket-sayur-organik-dataran-tinggi-pupuan). Anda juga bisa membaca aturan lengkap jam kirim di halaman [Panduan Pengiriman](/info/pengiriman-dingin).",
+      "Banyak pembeli di luar Bali ragu memesan buah segar karena takut rusak atau terlanjur matang di perjalanan. Padahal, kunci kesegaran hasil kebun terletak pada pengendalian suhu sejak buah baru turun dari pohon hingga masuk ke tangan penerima.\n\n## Mengapa Suhu Panas Merusak Buah Tropis?\n\nSetelah dipetik, buah segar seperti manggis dan daging durian kupas tetap melakukan respirasi alami. Pada suhu ruang tropis di atas 30°C, laju respirasi meningkat cepat sehingga kulit mengeras, daging berair, dan rasa manis berubah asam.\n\n## 3 Tahap Pengemasan Dingin Tika Farms\n\n- **Panen pagi sesuai batch:** Produk baru dipetik atau dikeluarkan dari chiller sesuai daftar pesanan harian sehingga tidak menumpuk di gudang.\n- **Pra-pendinginan (Pre-cooling):** Suhu buah diturunkan terlebih dahulu sebelum masuk ruang kemas agar tidak membawa panas kebun ke dalam paket.\n- **Thermal bag & ice gel:** Setiap item berstatus dingin atau beku dilapisi kantong insulasi serta ice gel yang disesuaikan dengan durasi estimasi Paxel Same-Day atau Next-Day.\n\n## Produk Apa Saja yang Memakai Kemasan Dingin?\n\nLayanan berpendingin diterapkan pada [Manggis Organik Pupuan Grade A](/produk/manggis-organik-pupuan-grade-a), [Durian Kane Pupuan Kupas Beku](/produk/durian-kane-pupuan-kupas-beku), dan [Paket Sayur Organik Pupuan](/produk/paket-sayur-organik-dataran-tinggi-pupuan). Anda juga bisa membaca aturan lengkap jam kirim di halaman [Panduan Pengiriman](/info/pengiriman-dingin).",
     coverImageUrl: "/images/manggis-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(1),
     createdAt: daysAgo(1),
@@ -86,9 +86,9 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     excerpt:
       "Perbedaan elevasi 500–900 mdpl di dataran tinggi Pupuan membuat puncak panen manggis dan durian Kane berlangsung bertahap dengan rasa manis merata.",
     content:
-      "Pupuan di Kabupaten Tabanan dikenal sebagai salah satu sentra buah dataran tinggi paling subur di Bali. Karena lereng kebun terbentang dari ketinggian 500 hingga 900 mdpl, waktu matang buah di zona bawah dan zona atas tidak terjadi bersamaan.\n\n## Kapan Puncak Panen Manggis & Durian Kane?\n\n- **Durian Kane Pupuan (November – Februari):** Dikenal dengan daging kuning tebal, tekstur creamy lembut, dan rasa manis pahit yang legit tanpa serat berlebihan.\n- **Manggis Organik Pupuan (Desember – Maret):** Kulit ungu tua mengilap, kelopak hijau segar, dan kadar getah minimal karena dipetik hati-hati.\n- **Salak Gula Pasir (Desember – April):** Puncak panen berlangsung hampir bersamaan pada awal tahun dengan rasa manis renyah.\n\n## Mengapa Petik Matang Pohon Penting?\n\nPetani mitra Tika Fresh memetik buah saat mencapai kematangan fisiologis di pohon tanpa karbit. Khusus durian Kane, buah matang pohon segera dikupas higienis dan dibekukan cepat agar tersedia lebih lama di luar puncak musim. Cek ketersediaan stok panen minggu ini melalui [Durian Kane Pupuan Kupas Beku](/produk/durian-kane-pupuan-kupas-beku) atau lihat peta zona kebun di halaman [Kebun Pupuan](/info/tentang-pupuan).",
+      "Pupuan di Kabupaten Tabanan dikenal sebagai salah satu sentra buah dataran tinggi paling subur di Bali. Karena lereng kebun terbentang dari ketinggian 500 hingga 900 mdpl, waktu matang buah di zona bawah dan zona atas tidak terjadi bersamaan.\n\n## Kapan Puncak Panen Manggis & Durian Kane?\n\n- **Durian Kane Pupuan (November – Februari):** Dikenal dengan daging kuning tebal, tekstur creamy lembut, dan rasa manis pahit yang legit tanpa serat berlebihan.\n- **Manggis Organik Pupuan (Desember – Maret):** Kulit ungu tua mengilap, kelopak hijau segar, dan kadar getah minimal karena dipetik hati-hati.\n- **Salak Gula Pasir (Desember – April):** Puncak panen berlangsung hampir bersamaan pada awal tahun dengan rasa manis renyah.\n\n## Mengapa Petik Matang Pohon Penting?\n\nPetani mitra Tika Farms memetik buah saat mencapai kematangan fisiologis di pohon tanpa karbit. Khusus durian Kane, buah matang pohon segera dikupas higienis dan dibekukan cepat agar tersedia lebih lama di luar puncak musim. Cek ketersediaan stok panen minggu ini melalui [Durian Kane Pupuan Kupas Beku](/produk/durian-kane-pupuan-kupas-beku) atau lihat peta zona kebun di halaman [Kebun Pupuan](/info/tentang-pupuan).",
     coverImageUrl: "/images/durian-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(3),
     createdAt: daysAgo(3),
@@ -103,7 +103,7 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     content:
       "Alpukat mentega yang dikirim langsung dari kebun biasanya sengaja dipetik saat sudah tua pohon namun masih bertekstur keras. Tujuannya agar buah aman dari memar selama perjalanan kurir maupun Paxel.\n\n## Langkah Mematangkan di Suhu Ruang\n\n1. **Keluarkan dari kardus pengiriman:** Letakkan buah di keranjang terbuka atau di atas meja dengan sirkulasi udara baik, jauh dari sinar matahari langsung.\n2. **Jangan bungkus plastik rapat:** Plastik tertutup menahan kelembapan sehingga memicu bercak hitam pada kulit sebelum daging buah matang.\n3. **Percepat dengan buah penghasil etilen:** Jika ingin lebih cepat empuk (1–2 hari), taruh alpukat di dalam kantong kertas bersama satu buah pisang matang.\n\n## Tanda Siap Disantap & Cara Simpan di Kulkas\n\nTekan perlahan bagian pangkal dekat tangkai buah. Jika terasa sedikit lentur—tidak keras seperti batu namun belum terlalu lembek—alpukat sudah pulen merata. Bila belum langsung dimakan, barulah pindahkan ke chiller kulkas agar awet 3–4 hari ke depan. Pesan stok segar mingguan di [Alpukat Mentega Pupuan Segar](/produk/alpukat-mentega-pupuan-segar).",
     coverImageUrl: "/images/alpukat-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(5),
     createdAt: daysAgo(5),
@@ -118,7 +118,7 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     content:
       "Selama ini kopi robusta sering dianggap hanya punya rasa pahit menyengat. Kopi robusta dari Kecamatan Pupuan mematahkan anggapan tersebut karena kondisi mikroklimat pegunungan Tabanan memberi waktu pematangan ceri kopi lebih lambat.\n\n## Profil Cita Rasa Robusta Pupuan\n\n- **Elevasi 650–800 mdpl:** Udara sejuk memperlambat pembentukan gula pada buah ceri kopi.\n- **Petik merah selektif:** Petani memisahkan buah merah matang dari buah hijau untuk mengurangi rasa sepat.\n- **Tasting notes khas:** Body penuh, keasaman rendah, dengan sentuhan cokelat gelap, kacang panggang, dan manis karamel di akhir tegukan.\n\n## Saran Seduh Harian di Rumah\n\nUntuk kopi susu kekinian maupun tubruk klasik, gunakan rasio 1:15 (15 gram bubuk kopi untuk 225 ml air bersuhu 90–93°C). Anda dapat memilih varian biji utuh maupun giling halus sesuai alat seduh pada produk [Kopi Robusta Pupuan Fresh Roast](/produk/kopi-robusta-pupuan-fresh-roast-250g).",
     coverImageUrl: "/images/kopi-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(7),
     createdAt: daysAgo(7),
@@ -133,7 +133,7 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     content:
       "Kualitas cokelat batangan artisan maupun bubuk minuman kakao tidak hanya ditentukan saat proses sangrai, melainkan dimulai dari kebun tepat setelah buah kakao dibelah.\n\n## Peran Fermentasi 5 Hari pada Biji Kakao\n\nBiji kakao yang langsung dicuci dan dijemur tanpa fermentasi umumnya berwarna ungu pekat di bagian dalam dan menghasilkan rasa sepat serta pahit datar. Sebaliknya, petani mitra Pupuan melakukan fermentasi kotak kayu selama 5 hari penuh dengan pembalikan berkala setiap 48 jam.\n\n- **Hari ke-1 s/d ke-2:** Lapisan pulp manis di sekitar biji mengalami proses ragi alami dan menghasilkan panas.\n- **Hari ke-3 s/d ke-5:** Reaksi enzimatik mengubah warna dalam biji menjadi cokelat merata serta membentuk calon aroma buah dan karamel.\n- **Penjemuran para-para:** Biji dikeringkan perlahan di bawah matahari hingga kadar air turun di bawah 7,5% agar tahan simpan hingga 6 bulan.\n\nProduk ini cocok bagi perajin cokelat *bean-to-bar* maupun olahan minuman rumahan. Lihat detail kemasan di [Biji Kakao Fermentasi Pupuan (500 g)](/produk/biji-kakao-fermentasi-pupuan-500g).",
     coverImageUrl: "/images/kakao-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(9),
     createdAt: daysAgo(9),
@@ -148,7 +148,7 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     content:
       "Sayuran organik dari dataran tinggi Pupuan dipanen pagi hari tanpa lapisan lilin atau bahan pengawet. Karena itu, perlakuan penyimpanan begitu tiba di dapur sangat menentukan kerenyahannya.\n\n## 4 Kebiasaan Agar Sayur Tidak Cepat Layu\n\n1. **Jangan dicuci sebelum disimpan:** Air yang tersisa di sela daun mempercepat pembusukan di suhu dingin. Cuci hanya bagian yang akan langsung dimasak.\n2. **Gunakan tisu dapur kering:** Lapisi bagian dalam wadah atau kantong penyimpanan dengan selembar tisu untuk menyerap embun berlebih.\n3. **Pisahkan dari buah penghasil gas etilen:** Jauhkan sayur hijau dari apel, pisang, atau alpukat matang karena gas etilen membuat daun cepat menguning.\n4. **Simpan di laci sayur (4–6°C):** Bagian paling bawah kulkas menjaga kelembapan tetap stabil tanpa membekukan daun.\n\nDapatkan sayuran panen pagi bebas pestisida sintetis dalam kemasan siap masak di [Paket Sayur Organik Pupuan (1 Kg)](/produk/paket-sayur-organik-dataran-tinggi-pupuan).",
     coverImageUrl: "/images/sayur-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(11),
     createdAt: daysAgo(11),
@@ -163,7 +163,7 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     content:
       "Untuk kebutuhan jamu harian seperti kunyit asam maupun wedang jahe, pemilihan umur panen rimpang jauh lebih menentukan khasiat dan aromanya dibanding sekadar ukuran besar.\n\n## Ciri Rimpang Panen Tua Berkualitas\n\n- **Jahe merah Pupuan:** Kulit luar kemerahan agak kusam, daging berserat rapat, serta mengeluarkan aroma pedas tajam saat dipatahkan. Umur panen 10–12 bulan membuat kadar gingerol lebih tinggi.\n- **Kunyit organik segar:** Kulit tipis mudah dibersihkan, bagian dalam berwarna jingga pekat merata tanpa bagian berair.\n\n## Tips Mengolah Agar Minyak Atsiri Tidak Menguap\n\nCuci bersih rimpang dengan sikat lembut, lalu cukup geprek atau iris tipis tanpa mengupas seluruh kulitnya terlalu dalam karena banyak minyak atsiri tersimpan tepat di bawah lapisan kulit. Seduh dengan air panas mendidih selama 10 menit dan tambahkan madu setelah hangat.\n\nStok rimpang segar tersedia sepanjang tahun di [Jahe Merah Segar Pupuan (500 g)](/produk/jahe-merah-segar-pupuan-500g) dan [Kunyit Organik Segar Pupuan (500 g)](/produk/kunyit-organik-segar-pupuan-500g).",
     coverImageUrl: "/images/jahe-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(13),
     createdAt: daysAgo(13),
@@ -178,7 +178,7 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     content:
       "Selain kopi dan kakao, lereng perbukitan Pupuan di Tabanan juga dikenal menghasilkan cengkeh kering berkualitas tinggi. Kondisi iklim lembap dengan sinar matahari pagi cukup membuat kuntum bunga cengkeh berkembang padat.\n\n## Apa Penentu Mutu Cengkeh Kering?\n\n- **Waktu petik tepat:** Kuntum dipanen saat warna mulai semburat kemerahan sebelum kelopak mekar penuh, fase di mana minyak atsiri (eugenol) berada pada titik tertinggi.\n- **Pengeringan di para-para bersih:** Bunga cengkeh tidak dijemur langsung di tanah agar bebas debu, kerikil, dan jamur.\n- **Uji tekan sederhana:** Cengkeh yang kering baik bertekstur kokoh, berwarna cokelat kemerahan gelap, dan tetap meninggalkan sedikit jejak minyak harum saat ditekan dengan kuku.\n\n## Cara Simpan Agar Wanginya Bertahan Lama\n\nSimpan bunga cengkeh kering di dalam stoples kaca kedap udara di lemari bumbu yang sejuk dan gelap agar aromanya terjaga hingga 12 bulan. Pesan kemasan 250 gram di [Bunga Cengkeh Kering Pupuan](/produk/bunga-cengkeh-kering-pupuan-250g).",
     coverImageUrl: "/images/cengkeh-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(15),
     createdAt: daysAgo(15),
@@ -193,7 +193,7 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     content:
       "Banyak penikmat buah luar Bali kaget saat pertama kali melihat salak gula pasir Bali karena ukurannya jauh lebih kecil dibanding salak pondoh Jawa. Namun di balik ukurannya yang mungil, terdapat karakter rasa yang membuat salak Bali banyak diburu.\n\n## Perbandingan Salak Gula Pasir Bali vs Salak Pondoh\n\n- **Ukuran & bentuk:** Salak gula pasir berukuran kecil hingga sedang (sering berisi 1–2 siung daging), sedangkan salak pondoh berukuran lebih besar.\n- **Profil rasa:** Salak gula pasir terasa manis bersih dari gigitan pertama hingga bagian terdekat biji tanpa rasa sepat sedikit pun.\n- **Tekstur & selaput:** Daging buah renyah berair dengan kulit ari tipis yang ikut renyah dimakan.\n\n## Tips Memilih & Menyimpan Salak Bali\n\nPilih buah dengan sisik rapat berwarna cokelat kehitaman dan aroma segar. Di suhu ruang sejuk, salak bertahan 5–8 hari; masukkan ke laci buah kulkas jika ingin menyimpannya lebih lama. Cek stok panennya di [Salak Gula Pasir Bali (1 Kg)](/produk/salak-gula-pasir-bali-pupuan).",
     coverImageUrl: "/images/salak-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(17),
     createdAt: daysAgo(17),
@@ -208,7 +208,7 @@ export const SAMPLE_ARTICLES: CmsArticle[] = [
     content:
       "Pengiriman produk segar dan beku lintas kota membutuhkan penanganan cepat begitu kurir tiba di alamat tujuan. Ikuti langkah singkat ini agar buah dan sayur tetap dalam kondisi terbaik.\n\n## Langkah Segera Saat Paket Tiba\n\n1. **Rekam video unboxing singkat:** Dokumentasikan kondisi segel kardus, thermal bag, ice gel, dan fisik produk sebagai syarat klaim garansi kesegaran.\n2. **Pisahkan berdasarkan jenis simpan:** Item berlabel **Frozen** seperti [Durian Kane Pupuan Kupas Beku](/produk/durian-kane-pupuan-kupas-beku) langsung masukkan ke *freezer* jika belum langsung dinikmati. Item **Fresh Chiller** seperti [Manggis Organik Pupuan](/produk/manggis-organik-pupuan-grade-a) dan sayur organik pindahkan ke kulkas bagian bawah.\n3. **Gunakan kembali ice gel:** Ice gel food-grade di dalam paket dapat dibekukan ulang untuk keperluan tas pendingin pribadi Anda.\n\n## Prosedur Garansi Kesegaran 6 Jam\n\nApabila produk diterima rusak atau tidak dingin akibat kendala pengiriman, hubungi kami melalui tombol WhatsApp resmi atau cek status pesanan di halaman [Lacak Pesanan](/lacak) maksimal **6 jam setelah paket diterima**.",
     coverImageUrl: "/images/hero-pupuan.jpg",
-    authorName: "Tim Tika Fresh",
+    authorName: "Tim Tika Farms",
     isPublished: true,
     publishedAt: daysAgo(19),
     createdAt: daysAgo(19),

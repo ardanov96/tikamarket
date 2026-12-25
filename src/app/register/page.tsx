@@ -15,7 +15,7 @@ export default function RegisterPage() {
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5 font-bold text-xl text-[#163d28]">
             <BrandLogo className="h-9 w-9" />
-            <span>Tika Fresh</span>
+            <span>Tika Farms</span>
           </Link>
           <h1 className="text-2xl font-bold tracking-tight">Daftar Akun</h1>
           <p className="text-xs text-[#4b6b56]">

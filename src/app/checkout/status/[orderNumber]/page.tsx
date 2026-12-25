@@ -176,7 +176,7 @@ export default async function CheckoutStatusPage({
             </Link>
             <a
               href={buildWhatsAppUrl(
-                `Halo Tika Fresh, saya ingin konfirmasi pesanan #${order.orderNumber}.`,
+                `Halo Tika Farms, saya ingin konfirmasi pesanan #${order.orderNumber}.`,
               )}
               target="_blank"
               rel="noreferrer"

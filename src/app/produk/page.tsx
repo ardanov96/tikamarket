@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "Jelajahi katalog hasil kebun Pupuan, Tabanan: manggis organik, durian Kane beku, alpukat mentega, salak gula pasir, sayur organik, kakao, cengkeh, dan kopi robusta.",
   alternates: { canonical: "/produk" },
   openGraph: {
-    title: "Katalog Panen Pupuan — Tika Fresh Bali",
+    title: "Katalog Panen Pupuan — Tika Farms Bali",
     description:
       "Buah segar, olahan beku, sayur dataran tinggi, dan kopi pilihan langsung dari petani mitra Pupuan.",
     url: "/produk",

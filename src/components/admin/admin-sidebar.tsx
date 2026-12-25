@@ -51,7 +51,7 @@ export function AdminSidebar({ userName }: { userName?: string }) {
         <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
           <Link href="/admin" className="flex items-center gap-2.5 font-bold text-base">
             <BrandLogo className="h-7 w-7" />
-            <span>Tika Fresh Admin</span>
+            <span>Tika Farms Admin</span>
           </Link>
         </div>
 

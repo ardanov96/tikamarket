@@ -370,7 +370,7 @@ export function CmsManager({
                   excerpt: aExcerpt,
                   coverImageUrl: aCoverUrl,
                   content: aContent,
-                  authorName: "Tim Tika Fresh",
+                  authorName: "Tim Tika Farms",
                   isPublished: true,
                 });
                 setATitle("");

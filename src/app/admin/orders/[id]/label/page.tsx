@@ -86,7 +86,7 @@ export default async function ThermalShippingLabelPage({
         <div className="flex items-center justify-between border-b-2 border-black pb-2">
           <div>
             <p className="text-sm font-extrabold uppercase tracking-tight">
-              TIKA FRESH PUPUAN
+              TIKA FARMS PUPUAN
             </p>
             <p className="text-[10px]">Tabanan, Bali · WA {OFFICIAL_WHATSAPP_DISPLAY}</p>
           </div>

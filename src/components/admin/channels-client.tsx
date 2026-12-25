@@ -43,7 +43,7 @@ export function ChannelsClient({
 
   // Channel settings state
   const [merchantName, setMerchantName] = useState(
-    paxelChannel?.credentials.merchantName ?? "Tika Fresh Pupuan",
+    paxelChannel?.credentials.merchantName ?? "Tika Farms Pupuan",
   );
   const [pickupCity, setPickupCity] = useState(
     String(paxelChannel?.config?.pickupCity ?? "Tabanan / Denpasar, Bali"),

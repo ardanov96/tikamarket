@@ -257,7 +257,7 @@ async function seed() {
     }
   }
 
-  console.log("Seed 10 produk, 10 blog, 2 voucher, & 24 ulasan tika-fresh selesai.");
+  console.log("Seed 10 produk, 10 blog, 2 voucher, & 24 ulasan tika-farms selesai.");
   process.exit(0);
 }
 

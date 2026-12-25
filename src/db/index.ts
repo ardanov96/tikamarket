@@ -3,14 +3,14 @@ import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
 import * as schema from "./schema";
 
 type GlobalWithDb = typeof globalThis & {
-  __tikaFreshPool?: mysql.Pool;
-  __tikaFreshDb?: MySql2Database<typeof schema>;
+  __tikaFarmsPool?: mysql.Pool;
+  __tikaFarmsDb?: MySql2Database<typeof schema>;
 };
 
 export function getDb(): MySql2Database<typeof schema> {
   const globalForDb = globalThis as GlobalWithDb;
-  if (globalForDb.__tikaFreshDb) {
-    return globalForDb.__tikaFreshDb;
+  if (globalForDb.__tikaFarmsDb) {
+    return globalForDb.__tikaFarmsDb;
   }
 
   const databaseUrl = process.env.DATABASE_URL;
@@ -21,7 +21,7 @@ export function getDb(): MySql2Database<typeof schema> {
   }
 
   const pool =
-    globalForDb.__tikaFreshPool ??
+    globalForDb.__tikaFarmsPool ??
     mysql.createPool({
       uri: databaseUrl,
       waitForConnections: true,
@@ -33,8 +33,8 @@ export function getDb(): MySql2Database<typeof schema> {
   const db = drizzle(pool, { schema, mode: "default" });
 
   if (process.env.NODE_ENV !== "production") {
-    globalForDb.__tikaFreshPool = pool;
-    globalForDb.__tikaFreshDb = db;
+    globalForDb.__tikaFarmsPool = pool;
+    globalForDb.__tikaFarmsDb = db;
   }
 
   return db;

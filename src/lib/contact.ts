@@ -35,7 +35,7 @@ export function buildManualOrderWhatsAppMessage(input: {
   notes?: string;
 }): string {
   const lines: string[] = [
-    "Halo Tika Fresh, saya ingin memesan produk berikut secara manual:",
+    "Halo Tika Farms, saya ingin memesan produk berikut secara manual:",
     "",
     ...input.items.map((item) => {
       const label = item.variantName

@@ -67,7 +67,7 @@ export class MidtransProvider implements PaymentProvider {
       },
       customer_details: {
         first_name: input.customerName,
-        email: input.customerEmail || "pelanggan@tikafresh.id",
+        email: input.customerEmail || "pelanggan@tikafarms.id",
         phone: input.customerPhone,
       },
       item_details: itemDetails,

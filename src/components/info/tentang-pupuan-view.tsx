@@ -204,7 +204,7 @@ export function TentangPupuanView({
       : HARVEST_CALENDAR.filter((item) => item.seasonStatus === seasonFilter);
 
   const b2bWhatsAppMessage = [
-    "Halo Tika Fresh, saya ingin mengajukan permintaan pasokan volume khusus dari Kebun Pupuan:",
+    "Halo Tika Farms, saya ingin mengajukan permintaan pasokan volume khusus dari Kebun Pupuan:",
     `- Komoditas: ${b2bCommodity}`,
     `- Estimasi Volume: ${b2bVolumeKg} kg (${b2bFrequency})`,
     `- Kota Pengiriman: ${b2bCity}`,

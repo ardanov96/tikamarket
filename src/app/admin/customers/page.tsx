@@ -81,7 +81,7 @@ export default async function AdminCustomersPage() {
               customers.map((c) => {
                 const waDigits = normalizeIndonesianPhone(c.phone);
                 const waHref = waDigits
-                  ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`Halo ${c.name}, terima kasih telah berbelanja hasil kebun Pupuan di Tika Fresh!`)}`
+                  ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`Halo ${c.name}, terima kasih telah berbelanja hasil kebun Pupuan di Tika Farms!`)}`
                   : buildWhatsAppUrl(`Halo ${c.name}`);
                 return (
                   <tr key={c.key} className="border-b border-[#e6efe7]">

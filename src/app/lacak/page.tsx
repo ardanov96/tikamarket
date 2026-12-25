@@ -6,7 +6,7 @@ import { TrackOrderClient } from "@/components/checkout/track-order-client";
 export const metadata: Metadata = {
   title: "Lacak Pesanan",
   description:
-    "Pantau status pengemasan dan nomor resi pengiriman GoSend, GrabExpress, atau Paxel Tika Fresh.",
+    "Pantau status pengemasan dan nomor resi pengiriman GoSend, GrabExpress, atau Paxel Tika Farms.",
   robots: { index: false, follow: true },
 };
 
@@ -23,7 +23,7 @@ export default async function LacakPesananPage({
       <main className="flex-1 mx-auto w-full max-w-3xl px-4 py-10 space-y-6">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-[#163d28]">
-            Lacak Pesanan Tika Fresh
+            Lacak Pesanan Tika Farms
           </h1>
           <p className="text-xs md:text-sm text-[#3f5f4b] mt-1">
             Masukkan nomor order dan 4 digit terakhir nomor WhatsApp/HP Anda untuk melihat status pengiriman.

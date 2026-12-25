@@ -51,7 +51,7 @@ export function LoginForm({ callbackUrl = "/akun" }: { callbackUrl?: string }) {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="admin@tikafresh.id"
+          placeholder="admin@tikafarms.id"
         />
       </div>
       <div>
@@ -134,7 +134,7 @@ export function RegisterForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="admin@tikafresh.id"
+          placeholder="admin@tikafarms.id"
         />
       </div>
       <div>

@@ -23,7 +23,7 @@ export async function GET() {
   return NextResponse.json(
     {
       status: ok ? "ok" : "degraded",
-      app: "tika-fresh",
+      app: "tika-farms",
       databaseConfigured: dbConfigured,
       databaseConnected: dbHealthy,
       shippingProvider: process.env.BITESHIP_API_KEY

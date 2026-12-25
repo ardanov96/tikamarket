@@ -339,7 +339,7 @@ export function TrackOrderClient({
               <p className="pt-2">
                 <a
                   href={buildWhatsAppUrl(
-                    `Halo Tika Fresh, saya ingin menanyakan pesanan #${result.order.orderNumber}.`,
+                    `Halo Tika Farms, saya ingin menanyakan pesanan #${result.order.orderNumber}.`,
                   )}
                   target="_blank"
                   rel="noreferrer"

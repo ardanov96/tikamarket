@@ -39,7 +39,7 @@ export function StoreNavbar() {
             className="flex items-center gap-2.5 font-bold text-lg tracking-tight text-[#163d28]"
           >
             <BrandLogo className="h-8 w-8" />
-            <span>Tika Fresh</span>
+            <span>Tika Farms</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium">

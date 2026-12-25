@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Logo resmi Tika Fresh dengan crop melingkar agar emblem tampil penuh dan tajam.
+ * Logo resmi Tika Farms dengan crop melingkar agar emblem tampil penuh dan tajam.
  */
 export function BrandLogo({ className }: { className?: string }) {
   return (
@@ -14,7 +14,7 @@ export function BrandLogo({ className }: { className?: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/logo.jpeg"
-        alt="Logo Tika Fresh"
+        alt="Logo Tika Farms"
         className="h-full w-full object-cover scale-[1.82]"
       />
     </span>

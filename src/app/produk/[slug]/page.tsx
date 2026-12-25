@@ -43,7 +43,7 @@ export async function generateMetadata({
     alternates: { canonical: `/produk/${item.product.slug}` },
     openGraph: {
       type: "website",
-      title: `${item.product.name} | Tika Fresh Pupuan`,
+      title: `${item.product.name} | Tika Farms Pupuan`,
       description,
       url: `/produk/${item.product.slug}`,
       images: [

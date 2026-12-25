@@ -121,7 +121,7 @@ export default async function CustomerInvoicePage({
             <div className="flex items-center gap-3">
               <BrandLogo className="h-10 w-10" />
               <div>
-                <h1 className="text-lg font-bold text-[#163d28]">Tika Fresh</h1>
+                <h1 className="text-lg font-bold text-[#163d28]">Tika Farms</h1>
                 <p className="text-xs text-[#4b6b56]">
                   Hasil Perkebunan Pupuan, Kab. Tabanan, Bali
                 </p>
@@ -286,7 +286,7 @@ export default async function CustomerInvoicePage({
           </div>
 
           <p className="border-t border-[#e6efe7] pt-4 text-[11px] text-[#4b6b56] leading-relaxed">
-            Invoice ini sah dan diterbitkan otomatis oleh sistem Tika Fresh Pupuan, Bali. Garansi kesegaran berlaku 6 jam sejak paket diterima dengan melampirkan foto/video unboxing melalui halaman Lacak Pesanan.
+            Invoice ini sah dan diterbitkan otomatis oleh sistem Tika Farms Pupuan, Bali. Garansi kesegaran berlaku 6 jam sejak paket diterima dengan melampirkan foto/video unboxing melalui halaman Lacak Pesanan.
           </p>
         </article>
       </div>

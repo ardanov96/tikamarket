@@ -52,7 +52,7 @@ export async function generateMetadata({
       url: `/blog/${article.slug}`,
       publishedTime: (article.publishedAt ?? article.createdAt).toISOString(),
       modifiedTime: article.updatedAt.toISOString(),
-      authors: [article.authorName || "Tim Tika Fresh"],
+      authors: [article.authorName || "Tim Tika Farms"],
       images: [
         {
           url: toAbsoluteUrl(coverImage),

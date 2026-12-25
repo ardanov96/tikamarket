@@ -36,6 +36,13 @@
       "when": 1798177609426,
       "tag": "0004_giant_drax",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1798187199176,
+      "tag": "0005_needy_paibok",
+      "breakpoints": true
     }
   ]
 }
